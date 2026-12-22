@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>유성 과학문화 지도</title>
+<meta name="description" content="유성구 과학관·천문대·박물관 12곳의 위치, 운영시간, 이번 달 행사를 한눈에. 한국연구재단 직원 활동 그룹이 만들어 유성구에 드리는 서비스입니다.">
+<meta name="theme-color" content="#1f4fbf">
+<meta property="og:type" content="website">
+<meta property="og:title" content="유성 과학문화 지도">
+<meta property="og:description" content="유성구 과학관·천문대·박물관 12곳의 위치, 운영시간, 이번 달 행사를 한눈에. 한국연구재단 직원 활동 그룹이 만들어 유성구에 드리는 서비스입니다.">
+<meta property="og:image" content="https://hashtag1348-ai.github.io/yuseong_science_map/img/og.png">
+<meta property="og:url" content="https://hashtag1348-ai.github.io/yuseong_science_map/">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="과학문화 지도">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1430);--app:light-dark(#ffffff,#141b38);--card:light-dark(#f6f7fb,#1c2548);--ink:light-dark(#2a2350,#f2f0ff);--mute:light-dark(#7a7598,#a9a6c8);--line:light-dark(#eceef4,#2a3360);--pri:light-dark(#4f7dff,#8fa8ff);--pri2:light-dark(#e6edff,#24306a);--acc:light-dark(#ff6fa5,#ff8fbb);--acc2:light-dark(#ffeaf3,#45203a);--sun:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{word-break:keep-all;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Pretendard Variable",Pretendard,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px;border-radius:8px}
+.app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--app);position:relative;padding-bottom:84px}
+@media(min-width:560px){.app{margin:24px auto;min-height:calc(100vh - 48px);border-radius:28px;box-shadow:0 10px 40px rgba(30,40,90,.10);border:1px solid #eceef4;overflow:hidden}}
+h1,h2,.top b,.big b,.hstat b,.ttl{font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:400!important}
+.badge,.chip,.tab,.cat{font-weight:600}
+h1,h2,h3{margin:0;letter-spacing:-.01em}
+.pad{padding:0 20px}
+.sec{margin-top:28px}
+.sh{display:flex;justify-content:space-between;align-items:end;margin-bottom:12px}
+.sh h2{font-size:23px;position:relative;padding-left:26px}
+.sh h2::before{content:"";position:absolute;left:0;top:50%;width:18px;height:18px;margin-top:-10px;background:var(--sun);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.say{display:flex;align-items:center;gap:10px;margin:14px 0 16px}
+.say svg{width:44px;height:44px;flex:none;animation:bob 2.6s ease-in-out infinite}
+.say p{position:relative;margin:0;background:light-dark(#fffaeb,#2b2a1a);border-radius:18px;padding:10px 14px;font-size:15px;color:var(--ink)}
+.say p::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:light-dark(#fffaeb,#2b2a1a);border-left:0}
+.ttl{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:28px;margin:0}
+.wave{display:none;height:22px;margin:26px 0 0;background:radial-gradient(circle at 12px -4px,transparent 13px,light-dark(#cfeeff,#1d2a55) 14px) 0 0/24px 22px repeat-x;opacity:.7}
+button:active .pc,.pc:active,.lc:active,.row:active{transform:scale(.97)}
+.pc,.lc,.row{transition:transform .15s}
+
+.sh button{color:var(--mute);font-size:14px;min-height:44px}
+.muted{color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+.ico{width:22px;height:22px;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="isoShade" x1="0" x2="1"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#1a1440" stop-opacity=".22"/></linearGradient><linearGradient id="isoTrail" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#ffd23f"/></linearGradient><linearGradient id="isoWave" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient></defs></svg>
+
+<style>
+.top{padding:22px 20px 0;display:flex;align-items:center;gap:10px}
+.logo svg{width:34px;height:34px}.logo{width:46px;height:46px;border-radius:50%;background:#fff3c4;color:#2a2350!important;display:grid;place-items:center;color:#fff}
+.top b{font-size:20px}
+.top span{display:block;font-size:12px;color:var(--mute)}
+.view{display:none}.view.on{display:block;animation:fade .25s ease}
+.bob{animation:bob 2.6s ease-in-out infinite;transform-origin:100px 80px}@keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.hero{margin:18px 20px 0;border-radius:32px;padding:26px 22px 22px;background:linear-gradient(160deg,#5ec8ff 0%,#8f7bff 100%);box-shadow:0 12px 30px rgba(110,95,230,.25);color:#fff;position:relative;overflow:hidden}
+.hero h1{font-size:26px;line-height:1.3;max-width:56%;word-break:keep-all;text-shadow:0 2px 0 rgba(60,40,150,.25)}
+.hero p{margin:8px 0 0;opacity:.95;font-size:15px;max-width:54%;word-break:keep-all}
+.heroart-wrap{position:absolute;right:-26px;top:-4px;width:54%;max-width:270px;pointer-events:none}.heroart-wrap svg{width:100%;height:auto;filter:drop-shadow(0 14px 16px rgba(40,30,120,.25))}
+.hero .cl{position:absolute;fill:#fff;opacity:.85}
+.hstat{display:flex;gap:10px;margin-top:18px}
+.hstat div{flex:1;background:rgba(255,255,255,.95);color:#2a2350;border-radius:20px;padding:12px 14px;position:relative;z-index:1}
+.hstat b{display:block;font-size:26px;color:#4f7dff}
+.hstat span{font-size:13px;color:#7a7598}
+</style>
+<header class="top">
+ <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
+ <div><b>유성 과학문화 지도</b><span>유성구 과학문화 안내 서비스</span></div>
+</header>
+
+<!-- HOME -->
+<style>
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px;border-radius:22px;background:var(--card);font-size:14px;min-height:44px;transition:transform .15s}.cat:active{transform:scale(.94)}
+.cat i{width:48px;height:48px;border-radius:50%;box-shadow:0 6px 14px rgba(30,40,90,.12);display:grid;place-items:center;color:#fff}
+.hs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;padding:2px 20px 6px;margin:0 -20px}
+.hs::-webkit-scrollbar{display:none}
+.pc{flex:none;width:220px;scroll-snap-align:start;border-radius:24px;background:var(--app);overflow:hidden;text-align:left;border:1px solid var(--line);box-shadow:0 6px 18px rgba(30,40,90,.06)}
+.pc .art{height:130px;overflow:hidden;display:grid;place-items:center;color:#fff;background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.5) 0 3px,transparent 4px),radial-gradient(circle at 80% 70%,rgba(255,255,255,.4) 0 4px,transparent 5px),radial-gradient(circle at 70% 20%,rgba(255,255,255,.35) 0 2px,transparent 3px)!important}
+.pc .art{position:relative}.pc .art svg.iso{width:118px;height:118px;margin-top:6px;filter:drop-shadow(0 8px 10px rgba(40,30,90,.15))}
+.no{position:absolute;left:10px;top:10px;width:26px;height:26px;border-radius:50%;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.pc .bd{padding:12px 14px 14px}
+.pc h3{font-size:17px;font-weight:700}
+.pc p{margin:3px 0 0;font-size:13px;color:var(--mute)}
+.badge{display:inline-block;font-size:13px;padding:4px 10px;border-radius:999px;background:var(--pri2);color:var(--pri);margin-top:8px;margin-right:4px}
+.badge.r{background:var(--acc2);color:var(--acc)}
+.near{background:light-dark(#fffaeb,#2b2a1a);border-radius:24px;padding:20px;border:1px solid light-dark(#ffeab0,#4a4320)}
+:root[data-theme=dark] .near{background:#2b2a1a}
+.near label{font-size:18px;font-weight:700}
+.sel{position:relative;margin-top:10px}
+.sel select{width:100%;appearance:none;min-height:54px;border-radius:20px;border:1px solid var(--line);background:var(--app);padding:0 44px 0 16px;font-size:16px;font-weight:600}
+.sel:after{content:"";position:absolute;right:18px;top:20px;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);pointer-events:none}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);width:100%;text-align:left}
+.row:first-child{border-top:0}
+.row i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.row .t{flex:1}
+.row b{display:block;font-size:15px}
+.row span{font-size:13px;color:var(--mute)}
+.row em{font-style:normal;font-weight:800;color:var(--pri);font-size:15px;white-space:nowrap}
+.tip{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--acc2);color:var(--acc);font-size:14px;font-weight:600}
+</style>
+<main>
+<section class="view" id="v-home">
+<div class="hero2">
+  <div class="pill"><img src="img/nrf_logo.webp" alt="한국연구재단"><span>×</span><img src="img/yuseong_logo.webp" alt="유성구"></div>
+  <h1>유성의 과학 명소,<br>한눈에 찾아보세요</h1>
+  <p>과학관·천문대·박물관 정보와 이번 달 행사를 모았어요.</p>
+  <img class="hv" src="img/hero_art4.webp" alt="한빛탑, 천문대, 과학관과 늘프·유성이가 있는 유성 과학 마을 일러스트">
+  <div class="hs2">
+   <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 2-.7"/><path d="M9 4v14M15 6v5"/><path d="M15 6l6-2v6"/><circle cx="17.5" cy="16.5" r="3"/><path d="M20 19l2 2"/></svg><b id="hs1">–</b><span>과학 나들이 장소</span></div>
+   <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9 6v12" stroke-dasharray="2 2"/></svg><b id="hs2">–</b><span>무료로 갈 수 있어요</span></div>
+  </div>
+ </div>
+
+ <div class="pad sec">
+  <div class="sh"><h2>어떤 곳을 찾으세요?</h2></div>
+  <div class="cats" id="cats"></div>
+ </div>
+
+ <div class="pad sec">
+  <div class="near">
+   <label for="dong">우리 동네에서 가까운 곳</label>
+   <div class="sel"><select id="dong" aria-label="우리 동네 선택"></select></div>
+   <div id="nearList" style="margin-top:6px"></div>
+  </div>
+ </div>
+
+  <div class="pad sec" style="margin-top:14px">
+  <div class="sh"><h2>무료로 즐기는 과학 나들이</h2><button data-go="map" data-f="free">전체 보기</button></div>
+  <div class="hs" id="freeRow"></div>
+ </div>
+
+ <div class="pad sec">
+  <div class="sh"><h2>밤하늘 관측 명소</h2><button data-go="map" data-f="night">더 보기</button></div>
+  <div class="nightban"><img src="img/yu_tele.webp" alt="망원경을 보는 유성이"><p><b>이번 달 밤하늘엔 토성과 달</b><span>대전시민천문대에서 무료로 관측할 수 있어요. 크리스마스이브엔 슈퍼문도 떠요.</span></p></div>
+  <div class="hs" id="nightRow"></div>
+ </div>
+</section>
+
+<!-- MAP -->
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 20px 10px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 16px;border-radius:999px;background:var(--card);font-size:14px;font-weight:600;border:1px solid transparent}
+.chip{font-size:15px;background:var(--app)!important;border:1px solid var(--line)!important}.chip[aria-pressed=true]{background:var(--ink)!important;color:var(--app);border-color:var(--ink)!important}
+.mapwrap{margin:0 20px;border-radius:24px;border:1px solid var(--line);box-shadow:0 8px 24px rgba(30,40,90,.08);overflow:hidden;background:light-dark(#eaf1ff,#141c2e);position:relative}
+#lmap.far .plab{display:none}
+#lmap:not(.far) .dlab{display:none}
+.leaflet-control-attribution{font-size:10px!important}
+.plab{background:#fff;border:0;border-radius:8px;box-shadow:0 2px 8px rgba(20,30,60,.18);font:700 12px "Pretendard Variable",sans-serif;color:#191f2e;padding:3px 7px}.plab::before{display:none}
+#lmap{height:440px;background:light-dark(#eef5fc,#13203f);font:inherit}
+.leaflet-container{background:light-dark(#e4e2dc,#13203f)!important}
+.dlab{background:none;border:0;box-shadow:none;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:13px;color:#5a5480;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;white-space:nowrap}
+.dlab::before{display:none}
+.gulab{font-size:12px;color:#9a97b0;font-family:"Pretendard Variable",sans-serif}
+.lpin{background:none;border:0}
+.lpin div{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;border:3px solid #fff;box-shadow:0 4px 8px rgba(40,30,90,.3);transition:transform .15s}
+.lpin b{transform:rotate(45deg);color:#fff;font-size:13px;font-weight:800}
+.lpin.on div{transform:rotate(-45deg) scale(1.25);border-color:#2a2350}
+.lpin.off{opacity:.15;pointer-events:none}
+.mapbtn{position:absolute;right:12px;top:12px;z-index:500;background:#fff;color:#2a2350;border-radius:999px;padding:0 16px;min-height:42px;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(30,40,90,.14)}
+.leaflet-control-zoom a{border-radius:12px!important;font-weight:700}
+.leaflet-control-zoom{border:0!important;box-shadow:0 4px 14px rgba(30,40,90,.14)!important;border-radius:14px!important;overflow:hidden}
+.maphint{position:absolute;z-index:500;left:12px;bottom:12px;background:var(--app);border-radius:12px;padding:8px 12px;font-size:12px;color:var(--mute);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.list{padding:8px 20px 0}
+.lc{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--line)}
+.lc i{position:relative;overflow:visible;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;color:#fff;flex:none}
+.lc .t{flex:1}.lc i svg.iso{width:68px;height:68px;margin:-2px}.lc i .no{left:-6px;top:-6px;width:22px;height:22px;font-size:11px}
+.lc b{font-size:17px;font-weight:700}
+.lc p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.lc svg.chev{width:18px;color:var(--mute)}
+</style>
+<section class="view" id="v-map">
+ <div class="pad" style="margin-top:18px"><h2 class="ttl">지도로 찾아보기</h2><div class="say"><img src="img/nulph_find.webp" alt="늘프"><p>지도의 번호를 누르면 상세 정보를 볼 수 있어요.</p></div></div>
+ <div class="chips" id="chips" role="group" aria-label="장소 거르기"></div>
+ <div class="mapwrap">
+  <div id="lmap" role="region" aria-label="유성구 과학 나들이 장소 지도"></div>
+  <button class="mapbtn" id="zoomSci">과학단지 크게 보기</button>
+  <div class="maphint">확대하면 시설 이름이 보여요 · 길찾기는 상세 카드에서</div>
+ </div>
+ <div class="list" id="list"></div>
+</section>
+
+<!-- PROGRAMS -->
+<style>
+.go{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--pri)}a.pg{display:block;color:inherit;text-decoration:none}
+.ev{color:inherit;text-decoration:none;display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--line)}
+.ev .dt{flex:none;width:62px;text-align:center;border-radius:18px;background:var(--pri2);color:var(--pri);padding:8px 0}
+.ev .dt b{display:block;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:24px;line-height:1.1;font-weight:400}
+.ev .dt span{font-size:12px;font-weight:700}
+.ev h3{font-size:17px;font-weight:700;margin:2px 0 2px}
+.ev p{margin:0;font-size:14px;color:var(--mute)}
+.ev .st{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:4px;background:var(--acc2);color:var(--acc)}
+.ev .st.now{background:light-dark(#e3faf2,#173a33);color:light-dark(#0f9a6a,#5fe0b0)}
+.ev.past{opacity:.45}
+.pg{border-radius:24px;background:var(--card);padding:20px;margin-bottom:12px;position:relative;overflow:hidden}
+.pg:nth-child(5n+1){background:light-dark(#e9f1ff,#1c2548)}.pg:nth-child(5n+2){background:light-dark(#fff1e0,#3a2a1a)}.pg:nth-child(5n+3){background:light-dark(#f3ecff,#2a2150)}.pg:nth-child(5n+4){background:light-dark(#e3faf2,#173a33)}.pg:nth-child(5n){background:light-dark(#ffeaf3,#45203a)}
+
+.pg .w{background:#fff!important}
+.pg .w{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--pri);background:var(--pri2);padding:4px 10px;border-radius:999px}
+.pg h3{font-size:19px;font-weight:700;margin:10px 0 4px}
+.pg p{margin:0;font-size:15px;color:var(--ink)}
+.pg .o{margin-top:10px;font-size:13px;color:var(--mute)}
+</style>
+<section class="view" id="v-prog">
+ <div class="pad" style="margin-top:18px">
+  <h2 class="ttl">이번 달 과학 행사</h2><div class="say"><img src="img/yu_astro.webp" alt="유성이"><p>12월 일정을 날짜순으로 정리했어요. 방문 전 기관 누리집에서 한 번 더 확인해 주세요.</p></div>
+  <div id="evList"></div>
+  <div class="sec"><div class="sh"><h2>꾸준히 열리는 행사</h2></div>
+  <div id="pgList"></div></div>
+  <p class="small">12월 일정은 국립중앙과학관·대전시민천문대 누리집과 보도자료를 바탕으로 정리했어요 (2026년 12월 22일 기준).</p>
+ </div>
+</section>
+
+<!-- TOWN -->
+<style>
+.rep{border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+.rep summary{cursor:pointer;font-weight:700;min-height:28px}
+.op{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);width:100%;text-align:left}
+.op:first-child{border-top:0}
+.op .th{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;overflow:hidden}
+.op .th svg{width:50px;height:50px}
+.op .t{flex:1}.op b{display:block;font-size:16px}.op span{font-size:13px;color:var(--mute)}
+.pill{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.on{background:light-dark(#e3faf2,#173a33);color:light-dark(#0f9a6a,#5fe0b0)}
+.pill.soon{background:var(--pri2);color:var(--pri)}
+.pill.off{background:var(--card);color:var(--mute)}
+.course{border-radius:24px;border:1px solid var(--line);padding:18px;margin-bottom:12px}
+.course h3{font-size:19px;font-family:"Pretendard Variable",Pretendard,sans-serif;font-weight:400}
+.course>p{margin:4px 0 12px;font-size:14px;color:var(--mute)}
+.stop{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.stop .th{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;overflow:hidden}.stop .th svg{width:46px;height:46px}
+.stop b{font-size:15px}.stop span{display:block;font-size:13px;color:var(--mute)}
+.leg{margin:4px 0 4px 23px;padding:6px 0 6px 20px;border-left:2px dashed var(--line);font-size:13px;color:var(--mute)}
+.big{border-radius:24px;padding:24px;background:var(--acc2)}
+.big b{display:block;font-size:40px;color:var(--acc)}
+.big p{margin:6px 0 0;font-size:15px}
+.bars{margin-top:8px}
+.bar{display:grid;grid-template-columns:5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;padding:7px 0;font-size:15px}
+.bar .tr{height:12px;border-radius:99px;background:var(--card);overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:99px;background:#8fa9ff}
+.bar.mid b{color:#f08a1c}.bar.mid .tr i{background:#ffb76b}.bar.far b{color:var(--acc)}.bar.far .tr i{background:#ff6fa5}
+.bar span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.idea{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:24px;background:var(--card);margin-bottom:10px}
+.idea i{width:38px;height:38px;border-radius:50%;background:var(--sun);color:#2a2350!important;font-family:"Pretendard Variable",Pretendard,sans-serif;color:#fff;display:grid;place-items:center;flex:none;font-style:normal;font-weight:800}
+.idea p{margin:0;font-size:15px}
+</style>
+<section class="view" id="v-town">
+ <div class="pad" style="margin-top:18px">
+  <h2 class="ttl">우리 동네 나들이</h2><div class="say"><img src="img/yu_wave.webp" alt="유성이"><p>동네를 선택하면 가까운 시설과 오늘 운영 중인 곳을 안내해요.</p></div>
+  <div class="near"><label for="dong2">어느 동네에 사세요?</label><div class="sel"><select id="dong2" aria-label="동네 선택"></select></div><div id="near2" style="margin-top:6px"></div></div>
+  <div class="sec"><div class="sh"><h2 id="todayT">오늘 열려 있는 곳</h2></div><div id="today"></div>
+   <p class="small">공휴일과 명절에 쉬는 날도 함께 알려 드려요. '운영일 확인'이 붙은 곳은 방문 전에 한 번 전화해 보세요.</p></div>
+  <div class="sec"><div class="sh"><h2>추천 나들이 코스</h2></div><div id="courses"></div></div>
+  <div class="sec"><div class="sh"><h2>나들이 전에 알아 두세요</h2></div>
+   <div class="idea"><i>1</i><p>과학관·박물관 대부분은 <b>월요일에 쉬어요</b>. 1월 1일과 설·추석 연휴도 확인해요.</p></div>
+   <div class="idea"><i>2</i><p>국립중앙과학관 상설전시는 무료지만 <b>창의나래관·꿈아띠체험관·천체관은 유료 예약</b>이에요.</p></div>
+   <div class="idea"><i>3</i><p>지질박물관과 화폐박물관은 <b>주차도 무료</b>예요.</p></div>
+   <div class="idea"><i>4</i><p>대전시민천문대는 <b>20명 이상 단체</b>라면 미리 예약해요. 별은 맑은 날 해 진 뒤가 가장 잘 보여요.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ABOUT -->
+<style>
+.ab{border-radius:28px;background:linear-gradient(160deg,#ff9fc6,#8f7bff);box-shadow:0 12px 30px rgba(200,110,180,.25);color:#fff;padding:22px}
+.ab h2{font-size:25px;line-height:1.35}
+.ab p{margin:8px 0 0;opacity:.92;font-size:15px}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.nums div{border-radius:24px;background:var(--card);padding:16px}
+.nums b{display:block;font-size:24px;color:var(--pri)}
+.nums span{font-size:13px;color:var(--mute)}
+.src{font-size:14px;color:var(--mute);padding-left:18px}
+.src li{margin:4px 0}
+</style>
+<section class="view" id="v-about">
+ <div class="pad" style="margin-top:18px">
+  <h2 class="ttl">이용 안내</h2><div class="say"><img src="img/nulph_hi.webp" alt="늘프"><p>방문 전에 알아 두면 좋은 연락처와 혜택을 모았어요.</p></div>
+  <div class="sec" style="margin-top:8px"><div class="sh"><h2>시설 연락처</h2></div><div id="contacts"></div>
+   <p class="small">전화번호는 링크로 열리지 않을 수 있어요. 번호를 눌러 복사해 쓰세요.</p></div>
+  <div class="sec"><div class="sh"><h2>요금·주차 혜택</h2></div>
+   <div class="info2">
+    <div><b>무료 관람</b><p>국립중앙과학관 상설전시, 대전시민천문대, 지질박물관, 화폐박물관, 대전시립박물관, 대전선사박물관은 관람료가 없어요.</p></div>
+    <div><b>무료 주차</b><p>지질박물관과 화폐박물관은 주차도 무료예요.</p></div>
+    <div><b>국립중앙과학관 주차</b><p>처음 5시간 4,000원, 이후 30분마다 500원이 더해져요.</p></div>
+    <div><b>넥스페리움 할인</b><p>대전·세종 시민은 20%, 장애인·국가유공자는 30% 할인받아요.</p></div>
+   </div></div>
+  <div class="sec"><div class="sh"><h2>학교·단체라면</h2></div>
+   <div class="info2">
+    <div><b>위레카 연구현장 체험</b><p>대덕특구 연구기관 체험교육을 이수하면 수료증을 받아요. 학교·단체가 누리집에서 신청해요.</p><a class="go" href="https://wereka.science.go.kr/">위레카 누리집 ›</a></div>
+    <div><b>대전시민천문대 단체 관람</b><p>20명 이상이면 미리 예약해요.</p><a class="go" href="https://djstar.kr/">천문대 누리집 ›</a></div>
+    <div><b>KAIST 홍보관 견학</b><p>중고등학교 이상 공교육기관과 복지기관, 20명 이상 단체가 신청할 수 있어요.</p><a class="go" href="https://kaist.ac.kr/">KAIST 누리집 ›</a></div>
+   </div></div>
+  <div class="sec"><div class="sh"><h2>자료 출처</h2></div>
+   <ul class="src">
+    <li>시설 위치·운영시간·연락처: 한국관광공사 관광정보 기준 (2026년 12월 22일 확인). KAIST 비전관, 별똥별과학도서관, 대전놀이과학관의 지도 위치는 대략적이에요. 정확한 길은 지도 앱으로 찾아 주세요.</li>
+    <li>행사 일정: 국립중앙과학관·대전시민천문대 누리집과 보도자료</li>
+    <li>행정동 경계: 행정안전부 행정동 경계 (2026년 10월)</li>
+   </ul>
+   <p class="small">운영시간과 요금은 바뀔 수 있어요. 방문 전에 기관에 꼭 확인해 주세요.</p></div>
+  
+  <div class="credit"><img src="img/nulph_scope.webp" alt="늘프"><span class="logos"><img src="img/nrf_logo.webp" alt="한국연구재단" class="lg"><img src="img/yuseong_logo.webp" alt="유성구" class="lg"></span><img src="img/yu_lab.webp" alt="유성이"></div>
+  <p class="small" style="margin-top:8px;text-align:center">한국연구재단 직원 활동 그룹이 만들어 유성구에 기부한 서비스입니다.</p>
+ </div>
+</section>
+</main>
+<style>
+.say img{width:58px;height:58px;object-fit:contain;flex:none}
+.duo{display:flex;align-items:flex-end;gap:4px;background:linear-gradient(160deg,#f3f7ff,#fff8ec);border:1px solid var(--line);border-radius:22px;padding:14px 16px 0;overflow:hidden}
+.duo img{width:70px;height:84px;object-fit:contain;object-position:bottom;flex:none}
+.duo p{margin:0 0 14px 8px;font-size:13px;color:var(--mute)}.duo b{display:block;font-size:16px;color:var(--ink);margin-bottom:2px}
+.nightban{display:flex;align-items:center;gap:14px;border-radius:22px;background:linear-gradient(160deg,#1f2a5c,#3a3f8f);color:#fff;padding:10px 16px 10px 10px;margin-bottom:14px}
+.nightban img{width:84px;height:84px;object-fit:contain;flex:none;border-radius:16px}
+.nightban p{margin:0;font-size:13px;opacity:.9}.nightban b{display:block;font-size:16px;margin-bottom:2px;opacity:1}
+.credit{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:28px}
+.credit img{height:64px;width:auto}.credit img.lg{height:32px}.logos{display:flex;align-items:center;gap:14px;order:3;width:100%;justify-content:center;padding-top:6px}.credit{flex-wrap:wrap}
+</style>
+<style>
+:root{--ink:light-dark(#1b1f3b,#eef0fa);--mute:light-dark(#6b7088,#a3a8c3);--pri:light-dark(#3f51e8,#8f9cff);--pri2:light-dark(#eef0ff,#22285a);--card:light-dark(#f6f7fa,#1a2040)}
+body{font-size:16px}
+h1,h2,.top b,.big b,.hstat b,.ttl{font-weight:800!important;letter-spacing:-.025em}
+.ttl{font-size:26px}
+.sh h2{font-size:19px;padding-left:0}.sh h2::before{display:none}
+.say{margin:6px 0 18px}.say p{background:none;padding:0;color:var(--mute);font-size:15px}.say p::before{display:none}
+.logo{background:var(--pri)!important;border-radius:12px!important;width:38px!important;height:38px!important;display:grid;place-items:center}.logo svg{width:22px!important;height:22px!important}
+.top b{font-size:17px}
+.hero{background:linear-gradient(160deg,#eaf1ff 0%,#eef0ff 55%,#f4efff 100%)!important;color:var(--ink)!important;box-shadow:none!important;border:1px solid #e3e8f6}
+.hero h1{text-shadow:none!important;font-size:25px!important;color:#1b1f3b}
+.hero p{color:#5d6380;opacity:1!important}
+.hstat div{border:1px solid #e3e8f6;background:#fff!important}
+.hstat b{color:var(--pri)!important;font-size:22px!important}
+.cat{background:var(--app)!important;border:1px solid var(--line);font-size:13px}
+.cat i{width:42px!important;height:42px!important;box-shadow:none!important}
+.near{background:var(--card)!important;border:0!important}
+.near label{font-size:17px}
+.pc .art{height:150px!important}.pc .art svg.iso{width:150px!important;height:150px!important;margin-top:4px}
+.pc{width:240px!important}
+.chip[aria-pressed=true]{box-shadow:none}
+.idea i{background:var(--pri2)!important;color:var(--pri)!important;font-weight:800}
+.course h3{font-weight:800;font-size:18px}
+.ev .dt b{font-weight:800}
+.tel{flex:none;font-weight:700;color:var(--pri);text-decoration:none;padding:8px 12px;border-radius:12px;background:var(--pri2);font-size:14px;white-space:nowrap}
+.tel[data-ok]::after{content:" 복사됨";font-weight:600}
+.info2{display:grid;gap:10px}
+.info2>div{border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.info2 b{font-size:16px}.info2 p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.lc i{background:var(--card)!important}
+.sheet h3{font-weight:800}
+.dlab{font-weight:700;font-size:12px}
+.tab{font-size:12px}
+</style>
+
+<!-- SHEET -->
+<style>
+.dim{position:fixed;inset:0;background:rgba(10,14,25,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.dim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:min(520px,100%);transform:translate(-50%,105%);background:var(--app);border-radius:34px 34px 0 0;padding:10px 22px 28px;z-index:21;transition:transform .25s ease;max-height:85vh;overflow:auto}
+.sheet.on{transform:translate(-50%,0)}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.sheet .hd{display:flex;gap:14px;align-items:center}
+.ban{height:170px;border-radius:24px;display:grid;place-items:center;margin-bottom:16px;overflow:hidden}.ban svg.iso{width:190px;height:190px;margin-top:20px;filter:drop-shadow(0 10px 12px rgba(40,30,90,.18))}
+.sheet .hd i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.sheet h3{font-size:26px}
+.sheet .cat2{font-size:14px;color:var(--mute)}
+.sheet p.d{font-size:16px;margin:14px 0 6px}
+.info{border-radius:18px;background:var(--card);padding:4px 16px;margin-top:12px}
+.info div{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.info div:first-child{border-top:0}
+.info span{color:var(--mute);width:3.6em;flex:none}
+.acts{display:flex;gap:10px;margin-top:16px}
+.acts a,.acts button{flex:1;min-height:52px;border-radius:16px;display:grid;place-items:center;font-weight:700;text-decoration:none;font-size:16px}
+.acts a{background:var(--pri);color:#fff}
+.acts button{background:var(--card)}
+</style>
+<div class="dim" id="dim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab"></div><div id="shBody"></div></div>
+
+<!-- TABBAR -->
+<style>
+.tabs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:color-mix(in srgb,var(--app) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px calc(8px + env(safe-area-inset-bottom));z-index:10}
+@media(min-width:560px){.tabs{bottom:24px;border-radius:0 0 28px 28px}}
+.tab{text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;color:var(--mute);min-height:52px;justify-content:center}
+.tab:nth-child(1){--tc:#ff6fa5}.tab:nth-child(2){--tc:#4f7dff}.tab:nth-child(3){--tc:#ff9f43}.tab:nth-child(4){--tc:#22c3d6}.tab:nth-child(5){--tc:#9b6bff}.tab svg{color:var(--mute)}.tab[aria-current=page] svg{color:var(--tc)}.tab[aria-current=page]{color:var(--tc)}.tab[aria-current=page] svg{background:color-mix(in srgb,var(--tc) 14%,transparent);border-radius:14px;padding:4px 14px;box-sizing:content-box}
+.tab svg{width:24px;height:24px}
+</style>
+<nav class="tabs" id="tabs" aria-label="메뉴"></nav>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const I={
+ flask:'<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>',
+ star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+ museum:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6"/>',
+ spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+ park:'<path d="M12 3l3 7H9z"/><path d="M12 10v11M8 21h8"/><circle cx="12" cy="6" r="0"/>',
+ home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
+ map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ town:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+ chev:'<path d="M9 5l7 7-7 7"/>'
+};
+const ic=(k,c="ico")=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+const C={"과학관":["flask","#1f4fbf"],"천문대":["star","#4a4fb8"],"과학 박물관":["museum","#9a6a3a"],"과학 공원":["park","#1f7f94"],"과학 전시관":["flask","#1f4fbf"],"과학도서관":["book","#2a7f5f"],"체험관":["spark","#b4475a"],"역사·문화":["museum","#7a6450"]};
+
+const F=[
+ {n:"국립중앙과학관",a:"유성구 대덕대로 481",lat:36.37595,lng:127.37905,free:true,kid:true,wkd:true,night:false,cat:"과학관",h:"09:30~17:30 (월요일 쉬어요)",fee:"상설전시 무료 · 창의나래관·꿈아띠체험관·천체관은 유료 예약",d:"공룡부터 우주까지, 하루 종일 둘러봐도 모자란 종합 과학관이에요. 영유아를 위한 꿈아띠체험관도 있어요.",u:"https://www.science.go.kr/"},
+ {n:"대전시민천문대",a:"유성구 과학로 213-48",lat:36.38149,lng:127.3536,free:true,kid:true,wkd:true,night:true,cat:"천문대",h:"14:00~22:00 (월요일 쉬어요)",fee:"무료 · 20명 이상 단체는 미리 예약",d:"낮에는 태양 흑점을, 밤에는 달과 행성을 망원경으로 직접 볼 수 있어요.",u:"http://djstar.kr/"},
+ {n:"지질박물관",a:"유성구 과학로 124",lat:36.37988,lng:127.36051,free:true,kid:true,wkd:true,night:false,cat:"과학 박물관",h:"10:00~17:00, 입장 16:30까지 (월요일 쉬어요)",fee:"관람료·주차 모두 무료",d:"커다란 공룡 골격과 반짝이는 광물을 만날 수 있어요. 주말엔 해설도 들을 수 있어요.",u:"https://www.kigam.re.kr/museum/"},
+ {n:"화폐박물관",a:"유성구 과학로 80-67",lat:36.37744,lng:127.37054,free:true,kid:true,wkd:true,night:false,cat:"과학 박물관",h:"10:00~17:00 (월요일 쉬어요)",fee:"관람료·주차 모두 무료",d:"돈은 어떻게 만들까? 화폐의 역사와 위조를 막는 기술을 살펴봐요. 가족은 예약 없이 가요.",u:""},
+ {n:"엑스포과학공원·한빛탑",a:"유성구 대덕대로 480",lat:36.37599,lng:127.38027,free:true,kid:true,wkd:true,night:true,cat:"과학 공원",h:"한빛탑 09:30~17:40 (월요일 쉬어요)",fee:"무료",d:"93m 한빛탑 전망대에 오르고, 밤에는 화려한 미디어파사드를 즐겨요.",u:""},
+ {n:"KAIST 비전관",a:"유성구 대학로 291",lat:36.3700,lng:127.3605,free:true,kid:false,wkd:false,night:false,cat:"과학 전시관",h:"평일 10:00~17:00 (주말·공휴일 쉬어요)",fee:"무료",d:"KAIST가 만든 첨단 기술과 연구 이야기를 볼 수 있어요.",u:"https://kaist.ac.kr/"},
+ {n:"별똥별과학도서관",a:"유성구 죽동로 322 죽동문화센터 2층",lat:36.3730,lng:127.3330,free:true,kid:true,wkd:true,night:false,cat:"과학도서관",h:"화~토 10:00~17:00 (일·월요일, 공휴일 쉬어요)",fee:"무료",d:"과학책이 가득한 동네 작은도서관이에요. 과학 프로그램도 열려요.",u:"https://lib.yuseong.go.kr/contents/contents.php?pageCode=030609"},
+ {n:"대전놀이과학관",a:"유성구 대덕대로 507-50 대전교육과학연구원",lat:36.3830,lng:127.3740,free:true,kid:true,wkd:true,night:false,cat:"체험관",h:"화~일 10:00~17:00, 하루 3회차 (월요일 쉬어요)",fee:"무료 · 누리집에서 미리 예약해야 해요",d:"아이들이 놀면서 과학 원리를 배우는 체험관이에요. 맞은편 기초미래과학관도 함께 들러요.",u:"https://desre.djsch.kr/des/exprn/selectExprnList.do?m=0512&s=des"},
+ {n:"넥스페리움",a:"유성구 엑스포로 1 (대전신세계 6~7층)",lat:36.3751,lng:127.38207,free:false,kid:true,wkd:true,night:false,cat:"체험관",h:"10:30~19:00, 입장 17:30까지 (백화점 휴무일 쉬어요)",fee:"22,000원 · 대전·세종 시민 20%, 장애인·국가유공자 30% 할인",d:"우주, 도시, 생활 속 과학을 몸으로 체험하는 과학 테마파크예요.",u:""},
+ {n:"충남대학교 박물관",a:"유성구 대학로 99",lat:36.36658,lng:127.34572,free:true,kid:false,wkd:false,night:false,cat:"역사·문화",h:"평일 10:00~17:00 (주말·공휴일 쉬어요)",fee:"무료 · 주차 첫 1시간 1,000원",d:"발굴 유물과 대학의 역사를 볼 수 있는 대학 박물관이에요.",u:""},
+ {n:"대전시립박물관",a:"유성구 도안대로 398",lat:36.3368,lng:127.33532,free:true,kid:true,wkd:true,night:false,cat:"역사·문화",h:"10:00~18:00 (11~2월), 3~10월은 19:00까지 · 월요일 쉬어요",fee:"무료",d:"대전의 옛 모습과 사람들의 생활을 만나요.",u:""},
+ {n:"대전선사박물관",a:"유성구 노은동로 126",lat:36.37179,lng:127.32388,free:true,kid:true,wkd:true,night:false,cat:"역사·문화",h:"10:00~18:00 (11~2월), 3~10월은 19:00까지 · 월요일 쉬어요",fee:"무료",d:"노은동에서 발견된 유물로 선사시대 사람들의 삶을 엿봐요.",u:""}
+];
+const E=[
+ {s:"2026-12-05",e:"2026-12-06",u:"https://www.science.go.kr/",lk:"국립중앙과학관 누리집",t:"2026 첨단기술 원정대",p:"국립중앙과학관 미래기술관",d:"무인기·로봇·인공지능을 직접 체험하는 무료 프로그램이에요."},
+ {s:"2026-12-16",e:"2027-01-04",open:1,u:"https://www.science.go.kr/",lk:"국립중앙과학관 누리집",t:"겨울방학 과학교실 신청",p:"국립중앙과학관 누리집 · 온라인 선착순",d:"1월 5일~22일, 만 5세~중학생 대상이에요. 1기는 12월 16일, 2기는 12월 23일, 3기는 12월 30일부터 접수해요. 교육비 4만 3천 원~7만 2천 원."},
+ {s:"2026-12-22",e:"2027-01-31",u:"https://www.science.go.kr/",lk:"국립중앙과학관 누리집",t:"MERRY DINO & HAPPY NEW YEAR!",p:"국립중앙과학관 자연사관",d:"공룡과 함께하는 연말 시민참여 전시예요."},
+ {s:"2026-12-24",e:"2026-12-24",u:"https://djstar.kr/bbs/board.php?bo_table=web_notice&wr_id=170",lk:"천문대 공지",t:"크리스마스이브 슈퍼문 관측",p:"대전시민천문대",d:"크리스마스이브 저녁, 크고 밝은 보름달을 망원경으로 봐요. 무료예요."},
+ {s:"2026-12-25",e:"2026-12-27",u:"https://www.science.go.kr/",lk:"국립중앙과학관 누리집",t:"위대한 만남: 과학으로 만나다",p:"국립중앙과학관 과학기술관·자연사관",d:"연말과 크리스마스를 맞아 열리는 과학관의 겨울 행사예요."},
+ {s:"2026-12-26",e:"2026-12-26",u:"https://booking.naver.com/booking/12/bizes/505045/items/7522567",lk:"예약하기",t:"토요 별 음악회",p:"대전시민천문대 · 저녁 8시",d:"별빛 아래에서 듣는 음악회예요. 미리 예약해요."},
+ {s:"2026-12-01",e:"2026-12-31",u:"https://djstar.kr/bbs/board.php?bo_table=web_program&wr_id=47",lk:"12월 관측 대상",t:"12월 밤하늘 관측",p:"대전시민천문대 · 오후 2시~밤 10시",d:"낮엔 태양의 흑점과 홍염, 밤엔 토성과 달, 플레이아데스성단, 안드로메다은하를 볼 수 있어요."},
+ {s:"2026-11-25",e:"2026-12-31",u:"https://www.science.go.kr/",lk:"국립중앙과학관 누리집",t:"순회전 '우주, 보이지 않는 것을 구성하는 방식'",p:"국립중앙과학관 창의나래관",d:"우주를 주제로 한 순회 전시예요. 창의나래관은 유료관이에요."}
+];
+const P=[
+ {w:"4~10월 · 올해는 끝났어요",u:"https://view.asiae.co.kr/article/2026031610042409479",lk:"2026년 참여기관 기사",t:"대덕특구 연구기관 주말 개방",d:"평소엔 들어가기 어려운 연구소가 주말에 문을 열어요. 2026년엔 항공우주연구원, 핵융합에너지연구원 등 12곳이 돌아가며 열었어요. 내년 봄을 기다려요!",o:"대전시 · 국가과학기술연구회"},
+ {w:"학교·단체 상시 신청",u:"https://wereka.science.go.kr/",lk:"위레카 신청",t:"연구현장 체험 인증제 '위레카'",d:"연구기관 체험교육을 이수하면 수료증을 받아요. 학교 밖 과학 체험으로 인정받을 수 있어요.",o:"국립중앙과학관 · 대전시교육청"},
+ {w:"매년 5월",u:"https://djstar.kr/",lk:"천문대 누리집",t:"대전시민천문대 별축제",d:"과학 체험 부스, 태양 관측, 별 음악회까지! 누구나 무료로 즐겨요.",o:"대전광역시 · 대전시민천문대"},
+ {w:"수~일요일",u:"https://www.kigam.re.kr/museum/",lk:"지질박물관 누리집",t:"지질박물관 해설 시간",d:"평일 13:30·15:00, 주말 10:30·13:30·15:30에 전시 해설을 들을 수 있어요.",o:"한국지질자원연구원"},
+ {w:"월요일 빼고 매일",u:"https://djstar.kr/bbs/board.php?bo_table=web_program&wr_id=47",lk:"이달의 관측 대상",t:"시민천문대 낮·밤 관측",d:"오후엔 태양을, 저녁엔 달과 행성을 천체망원경으로 직접 봐요.",o:"대전시민천문대"}
+];
+const D=[["진잠동",36.3012,127.2916,25380],["학하동",36.3407,127.2980,19602],["원신흥동",36.3406,127.3445,30132],["상대동",36.3412,127.3301,25244],["온천1동",36.3554,127.3280,26591],["온천2동",36.3687,127.3489,40302],["노은1동",36.3682,127.2993,20920],["노은2동",36.4049,127.3094,23463],["노은3동",36.3879,127.2996,36171],["신성동",36.4030,127.3580,25367],["전민동",36.3943,127.3981,25716],["관평동",36.4204,127.3984,37409],["구즉동",36.4611,127.3767,32814]];
+const GEO={"type":"FeatureCollection","features":[{"type":"Feature","properties":{"n":"진잠동"},"geometry":{"type":"Polygon","coordinates":[[[127.26801,36.33159],[127.27426,36.33078],[127.27591,36.33147],[127.27852,36.32949],[127.28124,36.32875],[127.28174,36.33024],[127.29062,36.33255],[127.29448,36.32443],[127.29605,36.32397],[127.29677,36.32481],[127.30168,36.32274],[127.30417,36.32318],[127.30874,36.32179],[127.31046,36.32244],[127.31191,36.32412],[127.31137,36.32685],[127.31204,36.33348],[127.31565,36.33101],[127.31773,36.32834],[127.32279,36.32779],[127.32509,36.32693],[127.32616,36.32799],[127.32638,36.33022],[127.32823,36.33214],[127.33821,36.33219],[127.33817,36.33019],[127.33601,36.33018],[127.33601,36.3283],[127.33786,36.31786],[127.33982,36.31783],[127.33918,36.31423],[127.33888,36.31321],[127.33445,36.31038],[127.33252,36.30792],[127.33279,36.30156],[127.32968,36.30145],[127.32475,36.29984],[127.32211,36.29716],[127.32008,36.29224],[127.31967,36.28759],[127.31787,36.28612],[127.3142,36.28487],[127.31093,36.282],[127.31048,36.27812],[127.30753,36.27562],[127.30726,36.27255],[127.30048,36.27],[127.29571,36.26745],[127.29245,36.26397],[127.29057,36.26575],[127.283,36.26491],[127.26977,36.27102],[127.26645,36.27413],[127.26026,36.27591],[127.25625,36.27801],[127.25205,36.28222],[127.24946,36.28343],[127.2481,36.2884],[127.24683,36.29044],[127.25202,36.29609],[127.25371,36.29654],[127.25802,36.29581],[127.25929,36.29638],[127.2602,36.30184],[127.25845,36.30505],[127.2575,36.3157],[127.25783,36.31806],[127.25973,36.32004],[127.26038,36.32194],[127.25975,36.32721],[127.26333,36.32734],[127.2657,36.32828],[127.26801,36.33159]]]}},{"type":"Feature","properties":{"n":"온천2동"},"geometry":{"type":"Polygon","coordinates":[[[127.38042,36.37287],[127.37241,36.36938],[127.36854,36.3665],[127.35816,36.36138],[127.35139,36.35925],[127.34354,36.35979],[127.34062,36.35759],[127.33544,36.35662],[127.31991,36.36121],[127.32686,36.36412],[127.3312,36.36676],[127.33156,36.37177],[127.33594,36.38199],[127.34838,36.37538],[127.34851,36.37305],[127.35017,36.3713],[127.35111,36.37144],[127.3513,36.37506],[127.35309,36.37665],[127.35304,36.37837],[127.35564,36.38083],[127.35722,36.37899],[127.36264,36.37642],[127.3663,36.37568],[127.3699,36.37586],[127.37324,36.37753],[127.3756,36.37734],[127.38042,36.37287]]]}},{"type":"Feature","properties":{"n":"신성동"},"geometry":{"type":"Polygon","coordinates":[[[127.38163,36.42134],[127.37853,36.41807],[127.37879,36.41713],[127.38475,36.41231],[127.38708,36.41229],[127.38921,36.40875],[127.38865,36.40718],[127.38545,36.40374],[127.38146,36.40357],[127.381,36.40287],[127.38007,36.40086],[127.3807,36.39746],[127.38002,36.39339],[127.38428,36.38805],[127.38773,36.38186],[127.39327,36.38052],[127.39744,36.37681],[127.40073,36.37496],[127.39499,36.37267],[127.38982,36.37354],[127.38042,36.37287],[127.3756,36.37734],[127.37324,36.37753],[127.3699,36.37586],[127.3663,36.37568],[127.36264,36.37642],[127.35722,36.37899],[127.35564,36.38083],[127.35304,36.37837],[127.35309,36.37665],[127.3513,36.37506],[127.35111,36.37144],[127.35017,36.3713],[127.34851,36.37305],[127.34838,36.37538],[127.34639,36.37674],[127.3436,36.37755],[127.34304,36.37842],[127.33616,36.38194],[127.33033,36.38381],[127.33282,36.38745],[127.3337,36.39134],[127.33246,36.39232],[127.32881,36.39309],[127.32917,36.39442],[127.33078,36.39524],[127.3313,36.3975],[127.32977,36.39919],[127.32735,36.40005],[127.32438,36.40704],[127.32456,36.40991],[127.32679,36.4102],[127.32782,36.41352],[127.32783,36.41482],[127.32626,36.41727],[127.32698,36.42203],[127.34072,36.43098],[127.34604,36.42921],[127.351,36.42849],[127.35192,36.42938],[127.35255,36.43453],[127.35472,36.43599],[127.36185,36.42935],[127.36355,36.43208],[127.36341,36.43306],[127.36632,36.43587],[127.36997,36.43329],[127.37236,36.43349],[127.37634,36.42788],[127.37976,36.42629],[127.37995,36.42322],[127.38163,36.42134]]]}},{"type":"Feature","properties":{"n":"전민동"},"geometry":{"type":"Polygon","coordinates":[[[127.41499,36.41039],[127.41387,36.40137],[127.41137,36.39509],[127.41071,36.38987],[127.4111,36.38167],[127.40918,36.37849],[127.40527,36.37618],[127.40073,36.37496],[127.39744,36.37681],[127.39327,36.38052],[127.38773,36.38186],[127.38428,36.38805],[127.38002,36.39339],[127.3807,36.39746],[127.38007,36.40086],[127.381,36.40287],[127.38146,36.40357],[127.38545,36.40374],[127.38865,36.40718],[127.38918,36.4085],[127.38708,36.41229],[127.3941,36.41058],[127.39292,36.41033],[127.39362,36.40939],[127.39493,36.40835],[127.39704,36.40808],[127.41129,36.40927],[127.4119,36.41075],[127.41346,36.41102],[127.41499,36.41039]]]}},{"type":"Feature","properties":{"n":"노은1동"},"geometry":{"type":"Polygon","coordinates":[[[127.33594,36.38199],[127.33156,36.37177],[127.3312,36.36676],[127.32417,36.36286],[127.31991,36.36121],[127.3151,36.36242],[127.30739,36.36217],[127.30712,36.36462],[127.30604,36.36589],[127.30468,36.36592],[127.30355,36.36483],[127.30402,36.3613],[127.30132,36.36188],[127.29647,36.35953],[127.29602,36.35819],[127.2933,36.35694],[127.28353,36.35389],[127.27789,36.34893],[127.27225,36.35423],[127.27115,36.3573],[127.27087,36.36108],[127.27294,36.36298],[127.27752,36.36521],[127.27758,36.36872],[127.27925,36.37064],[127.28099,36.37482],[127.28033,36.37847],[127.27889,36.37967],[127.27897,36.38157],[127.28311,36.38277],[127.29462,36.38102],[127.30029,36.38148],[127.30198,36.37531],[127.3071,36.37148],[127.3155,36.37238],[127.31518,36.37597],[127.32266,36.37598],[127.32449,36.37668],[127.33033,36.38381],[127.33594,36.38199]]]}},{"type":"Feature","properties":{"n":"구즉동"},"geometry":{"type":"Polygon","coordinates":[[[127.39386,36.49313],[127.40095,36.48744],[127.40421,36.48332],[127.40346,36.47615],[127.4006,36.47017],[127.40044,36.46132],[127.40126,36.45738],[127.40262,36.45569],[127.40254,36.45275],[127.39843,36.45114],[127.39349,36.45057],[127.3919,36.44928],[127.39071,36.44661],[127.39118,36.44189],[127.39446,36.43824],[127.38858,36.43394],[127.38338,36.4232],[127.38163,36.42134],[127.37995,36.42322],[127.37976,36.42629],[127.37634,36.42788],[127.37236,36.43349],[127.36997,36.43329],[127.36632,36.43587],[127.36341,36.43306],[127.36355,36.43208],[127.36185,36.42935],[127.35472,36.43599],[127.35255,36.43453],[127.35192,36.42938],[127.351,36.42849],[127.34604,36.42921],[127.34072,36.43098],[127.3399,36.43598],[127.34156,36.43798],[127.34255,36.43812],[127.3447,36.44446],[127.34893,36.44722],[127.35309,36.44791],[127.35588,36.45093],[127.35871,36.45603],[127.35595,36.46402],[127.35849,36.46519],[127.36441,36.4717],[127.3645,36.47442],[127.36233,36.47595],[127.36129,36.47757],[127.35915,36.48539],[127.36035,36.49022],[127.36133,36.49107],[127.36939,36.48959],[127.37133,36.49032],[127.37558,36.49385],[127.38021,36.4993],[127.38277,36.50045],[127.38797,36.49851],[127.39139,36.494],[127.39386,36.49313]]]}},{"type":"Feature","properties":{"n":"관평동"},"geometry":{"type":"Polygon","coordinates":[[[127.41345,36.42228],[127.41685,36.41992],[127.41852,36.41657],[127.41863,36.41501],[127.4184,36.414],[127.41499,36.41039],[127.41346,36.41102],[127.4119,36.41075],[127.41129,36.40927],[127.40117,36.40813],[127.39493,36.40835],[127.39293,36.41029],[127.3941,36.41058],[127.38708,36.41229],[127.38475,36.41231],[127.37879,36.41713],[127.37853,36.41807],[127.38338,36.4232],[127.38858,36.43394],[127.39446,36.43824],[127.41228,36.42242],[127.41345,36.42228]]]}},{"type":"Feature","properties":{"n":"노은2동"},"geometry":{"type":"Polygon","coordinates":[[[127.32698,36.42203],[127.32626,36.41727],[127.32783,36.41482],[127.32782,36.41352],[127.32679,36.4102],[127.32456,36.40991],[127.32438,36.40704],[127.32735,36.40005],[127.32977,36.39919],[127.3313,36.3975],[127.33078,36.39524],[127.32917,36.39442],[127.32881,36.39309],[127.33246,36.39232],[127.3337,36.39134],[127.33282,36.38745],[127.32449,36.37668],[127.32266,36.37598],[127.31488,36.37619],[127.31477,36.3792],[127.31561,36.37906],[127.31657,36.38035],[127.31842,36.38425],[127.31823,36.38721],[127.31019,36.39887],[127.29951,36.40044],[127.28903,36.39921],[127.27884,36.39624],[127.27887,36.39877],[127.28077,36.4033],[127.28231,36.41454],[127.28912,36.41594],[127.28926,36.41936],[127.29321,36.41947],[127.29423,36.4222],[127.29829,36.42314],[127.30146,36.42198],[127.30275,36.42467],[127.30404,36.42509],[127.30526,36.42437],[127.31061,36.42479],[127.31496,36.42225],[127.31705,36.42002],[127.31933,36.42098],[127.3215,36.42362],[127.32439,36.4221],[127.32698,36.42203]]]}},{"type":"Feature","properties":{"n":"노은3동"},"geometry":{"type":"Polygon","coordinates":[[[127.31477,36.3792],[127.3155,36.37238],[127.3068,36.37152],[127.30198,36.37531],[127.30029,36.38148],[127.29462,36.38102],[127.28311,36.38277],[127.27897,36.38157],[127.27884,36.39624],[127.28903,36.39921],[127.29951,36.40044],[127.31019,36.39887],[127.31823,36.38721],[127.31842,36.38425],[127.31657,36.38035],[127.31561,36.37906],[127.31477,36.3792]]]}},{"type":"Feature","properties":{"n":"학하동"},"geometry":{"type":"Polygon","coordinates":[[[127.30402,36.3613],[127.30556,36.35926],[127.31078,36.35756],[127.31032,36.35561],[127.30925,36.3556],[127.30898,36.35498],[127.30841,36.35318],[127.30895,36.35241],[127.31386,36.35099],[127.31735,36.34867],[127.31935,36.34861],[127.32476,36.34676],[127.32032,36.34164],[127.31801,36.33788],[127.32488,36.33479],[127.32823,36.33214],[127.32638,36.33022],[127.32616,36.32799],[127.32509,36.32693],[127.32279,36.32779],[127.31773,36.32834],[127.31565,36.33101],[127.31204,36.33348],[127.31137,36.32685],[127.31191,36.32412],[127.31046,36.32244],[127.30874,36.32179],[127.30417,36.32318],[127.30168,36.32274],[127.29677,36.32481],[127.29605,36.32397],[127.29448,36.32443],[127.29062,36.33255],[127.28174,36.33024],[127.28124,36.32875],[127.27852,36.32949],[127.27591,36.33147],[127.27426,36.33078],[127.26801,36.33159],[127.26716,36.33874],[127.26992,36.33993],[127.27266,36.34413],[127.27553,36.34472],[127.27729,36.34705],[127.27789,36.34893],[127.28005,36.35047],[127.28131,36.35242],[127.28353,36.35389],[127.29073,36.35582],[127.29602,36.35819],[127.29647,36.35953],[127.30073,36.36166],[127.30402,36.3613]]]}},{"type":"Feature","properties":{"n":"온천1동"},"geometry":{"type":"Polygon","coordinates":[[[127.34025,36.34858],[127.32635,36.34846],[127.32476,36.34676],[127.31935,36.34861],[127.31735,36.34867],[127.31386,36.35099],[127.30895,36.35241],[127.30841,36.35318],[127.30898,36.35498],[127.30925,36.3556],[127.31032,36.35561],[127.31078,36.35756],[127.30556,36.35926],[127.30402,36.3613],[127.30355,36.36483],[127.30468,36.36592],[127.30604,36.36589],[127.30712,36.36462],[127.30739,36.36217],[127.3151,36.36242],[127.33305,36.35704],[127.33633,36.3566],[127.34062,36.35759],[127.34354,36.35979],[127.35139,36.35925],[127.35625,36.36058],[127.36364,36.36397],[127.35682,36.35895],[127.34942,36.35155],[127.34129,36.35347],[127.34021,36.35035],[127.34025,36.34858]]]}},{"type":"Feature","properties":{"n":"원신흥동"},"geometry":{"type":"Polygon","coordinates":[[[127.33033,36.33207],[127.33569,36.33564],[127.33852,36.34088],[127.34146,36.34228],[127.33939,36.34296],[127.34023,36.34557],[127.34021,36.35035],[127.34129,36.35347],[127.34942,36.35155],[127.34907,36.34985],[127.35302,36.33719],[127.35364,36.33214],[127.33033,36.33207]]]}},{"type":"Feature","properties":{"n":"상대동"},"geometry":{"type":"Polygon","coordinates":[[[127.32032,36.34164],[127.32635,36.34846],[127.34025,36.34858],[127.34023,36.34557],[127.33939,36.34296],[127.34146,36.34228],[127.33852,36.34088],[127.33569,36.33564],[127.33378,36.33408],[127.33033,36.33207],[127.32823,36.33214],[127.32488,36.33479],[127.31801,36.33788],[127.32032,36.34164]]]}},{"type":"Feature","properties":{"gu":"동구"},"geometry":{"type":"Polygon","coordinates":[[[127.43456,36.32324],[127.41277,36.34369],[127.4207,36.34446],[127.41833,36.34622],[127.41958,36.3483],[127.42495,36.34886],[127.43068,36.35905],[127.43544,36.36075],[127.4387,36.35973],[127.4414,36.35237],[127.44516,36.35079],[127.4459,36.35362],[127.4545,36.35448],[127.45381,36.3533],[127.46513,36.35155],[127.4659,36.36049],[127.46373,36.36131],[127.45131,36.38091],[127.45522,36.38871],[127.45421,36.39586],[127.45738,36.40297],[127.46646,36.40841],[127.47282,36.41574],[127.48403,36.43349],[127.48921,36.4327],[127.50256,36.4082],[127.51004,36.40312],[127.51569,36.42228],[127.51949,36.42018],[127.52415,36.42319],[127.52934,36.41934],[127.53399,36.41879],[127.53975,36.42072],[127.54436,36.41976],[127.54313,36.41687],[127.54463,36.41109],[127.55207,36.40528],[127.55725,36.39724],[127.55419,36.39473],[127.53916,36.39719],[127.52572,36.38731],[127.52686,36.36929],[127.52131,36.3532],[127.50977,36.35045],[127.50792,36.34574],[127.50931,36.3431],[127.50125,36.33871],[127.50358,36.32576],[127.49828,36.31895],[127.49926,36.31493],[127.49476,36.31169],[127.49945,36.30528],[127.4933,36.30003],[127.489,36.30084],[127.49826,36.28287],[127.49666,36.27947],[127.48858,36.27324],[127.48936,36.27003],[127.48625,36.26144],[127.48619,36.25924],[127.48981,36.25789],[127.49015,36.25339],[127.48769,36.25062],[127.48954,36.24552],[127.49259,36.24471],[127.49277,36.23809],[127.48997,36.23737],[127.48837,36.23282],[127.47783,36.22974],[127.47685,36.22613],[127.46752,36.22325],[127.4692,36.21548],[127.46012,36.21293],[127.45909,36.20978],[127.45325,36.20677],[127.45649,36.20375],[127.45573,36.20087],[127.44281,36.19406],[127.43349,36.19918],[127.42968,36.20511],[127.42385,36.20615],[127.42236,36.20829],[127.42606,36.21141],[127.42464,36.22893],[127.43413,36.22787],[127.43765,36.23226],[127.43755,36.23658],[127.4429,36.2387],[127.44202,36.24391],[127.4348,36.25098],[127.43671,36.25294],[127.42713,36.2546],[127.4302,36.25734],[127.42964,36.26094],[127.43912,36.26993],[127.43214,36.27884],[127.43525,36.28134],[127.43079,36.28478],[127.43061,36.2901],[127.4432,36.29642],[127.45616,36.29286],[127.45783,36.29404],[127.45585,36.30069],[127.44663,36.3105],[127.44022,36.31297],[127.43456,36.32324]]]}},{"type":"Feature","properties":{"gu":"중구"},"geometry":{"type":"Polygon","coordinates":[[[127.43061,36.2901],[127.43079,36.28478],[127.43525,36.28134],[127.43214,36.27884],[127.43912,36.26993],[127.42964,36.26094],[127.4302,36.25734],[127.42713,36.2546],[127.43671,36.25294],[127.4348,36.25098],[127.44202,36.24391],[127.4429,36.2387],[127.43755,36.23658],[127.43765,36.23226],[127.43413,36.22787],[127.42464,36.22893],[127.42606,36.21141],[127.4195,36.20717],[127.40827,36.21306],[127.41087,36.21751],[127.40456,36.22272],[127.40057,36.23182],[127.38788,36.23447],[127.39112,36.24274],[127.38783,36.24595],[127.38639,36.25076],[127.39042,36.26079],[127.3897,36.26422],[127.38439,36.26839],[127.37241,36.27218],[127.36929,36.28189],[127.37036,36.28837],[127.37343,36.29324],[127.37839,36.29288],[127.3829,36.29906],[127.38166,36.30486],[127.38669,36.31259],[127.38579,36.32029],[127.39021,36.3272],[127.40195,36.33818],[127.4029,36.35009],[127.40977,36.3478],[127.41389,36.34148],[127.42926,36.32984],[127.44022,36.31297],[127.44663,36.3105],[127.45585,36.30069],[127.45783,36.29404],[127.45616,36.29286],[127.4432,36.29642],[127.43061,36.2901]]]}},{"type":"Feature","properties":{"gu":"서구"},"geometry":{"type":"Polygon","coordinates":[[[127.36039,36.26414],[127.36137,36.25358],[127.364,36.25165],[127.36462,36.24503],[127.36196,36.23404],[127.36305,36.2322],[127.36005,36.22679],[127.36472,36.21997],[127.36052,36.2185],[127.35946,36.21392],[127.35303,36.21182],[127.34971,36.20829],[127.34684,36.2033],[127.34748,36.19777],[127.34392,36.19673],[127.34066,36.18912],[127.33394,36.18327],[127.33143,36.18432],[127.33008,36.19444],[127.33345,36.20045],[127.32813,36.20405],[127.32319,36.20342],[127.32078,36.20966],[127.3215,36.2137],[127.31445,36.22242],[127.30871,36.22468],[127.30474,36.22883],[127.30315,36.22855],[127.30286,36.22158],[127.29376,36.22312],[127.29113,36.23027],[127.28299,36.23663],[127.27999,36.24408],[127.27808,36.24407],[127.28102,36.24583],[127.28003,36.25234],[127.28342,36.25923],[127.30726,36.27255],[127.31093,36.282],[127.31967,36.28759],[127.32211,36.29716],[127.32475,36.29984],[127.33279,36.30156],[127.33252,36.30792],[127.33888,36.31321],[127.33982,36.31783],[127.33762,36.31853],[127.33601,36.33018],[127.33817,36.33019],[127.33821,36.33219],[127.35364,36.33214],[127.34949,36.3519],[127.35682,36.35895],[127.37475,36.37054],[127.38042,36.37287],[127.39499,36.37267],[127.39481,36.3648],[127.40037,36.36093],[127.40316,36.35629],[127.40195,36.33818],[127.39021,36.3272],[127.38591,36.32056],[127.38669,36.31259],[127.38213,36.30639],[127.38305,36.29995],[127.38115,36.29594],[127.37839,36.29288],[127.37343,36.29324],[127.37036,36.28837],[127.36929,36.28189],[127.37279,36.27448],[127.3718,36.27069],[127.3667,36.26876],[127.36335,36.26963],[127.36039,36.26414]]]}},{"type":"Feature","properties":{"gu":"대덕구"},"geometry":{"type":"Polygon","coordinates":[[[127.43068,36.35905],[127.42389,36.34843],[127.41958,36.3483],[127.41833,36.34622],[127.4207,36.34446],[127.41277,36.34369],[127.40977,36.3478],[127.4029,36.35009],[127.40284,36.35733],[127.39481,36.3648],[127.39499,36.37267],[127.40527,36.37618],[127.41047,36.3803],[127.41137,36.39509],[127.41499,36.41039],[127.41863,36.41501],[127.41685,36.41992],[127.39237,36.44023],[127.39088,36.44708],[127.39349,36.45057],[127.40254,36.45275],[127.40262,36.45569],[127.41272,36.45477],[127.42465,36.45643],[127.42464,36.45516],[127.42972,36.45721],[127.43626,36.45665],[127.44389,36.45032],[127.45413,36.4504],[127.46396,36.45657],[127.46403,36.46379],[127.46833,36.4719],[127.4792,36.47746],[127.48413,36.47762],[127.47934,36.45784],[127.48717,36.45467],[127.50128,36.45534],[127.50313,36.45103],[127.5014,36.44761],[127.49222,36.44044],[127.48921,36.4327],[127.48403,36.43349],[127.46835,36.41036],[127.45738,36.40297],[127.45528,36.39913],[127.45395,36.39007],[127.45522,36.38871],[127.45131,36.38091],[127.46373,36.36131],[127.4659,36.36049],[127.46513,36.35155],[127.45381,36.3533],[127.4545,36.35448],[127.4459,36.35362],[127.44516,36.35079],[127.4414,36.35237],[127.4387,36.35973],[127.43544,36.36075],[127.43068,36.35905]]]}}]};
+const SCI=new Set(["과학관","천문대","과학 박물관","과학 공원","과학 전시관","과학도서관"]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hv=(a,b,c,d)=>{const r=x=>x*Math.PI/180,dl=r(c-a),dg=r(d-b),x=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dg/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const X=g=>30+(g-127.290)/(127.410-127.290)*540, Y=l=>540-(l-36.290)/(36.462-36.290)*520;
+const tile=f=>{const[k,c]=C[f.cat];return{k,c}};
+/* isometric illustration kit */
+const ISO={};
+ISO.P=(x,y,z)=>[+((x-y)*.866).toFixed(2),+((x+y)*.5-z).toFixed(2)];
+ISO.sh=(h,a)=>{const n=parseInt(h.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(a>0?v+(255-v)*a:v*(1+a))));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+ISO.poly=(pts,fill,extra="")=>`<polygon points="${pts.map(p=>ISO.P(...p).join(",")).join(" ")}" fill="${fill}" stroke="rgba(40,30,90,.10)" stroke-width=".35" stroke-linejoin="round" ${extra}/>`;
+ISO.box=(x,y,z,w,d,h,c,cl,cr,ct)=>ISO.poly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],cl||ISO.sh(c,-.06))+ISO.poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],cr||ISO.sh(c,-.24))+ISO.poly([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],ct||ISO.sh(c,.3));
+ISO.winL=(x,y,z,w,h,cols,rows,c="#eaf6ff")=>{let s="";const a=w/cols,b=h/rows;for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const u=x+i*a+a*.22,v=z+j*b+b*.28;s+=ISO.poly([[u,y,v],[u+a*.56,y,v],[u+a*.56,y,v+b*.48],[u,y,v+b*.48]],c)+ISO.poly([[u,y,v+b*.48],[u+a*.24,y,v+b*.48],[u,y,v+b*.2]],"#fff","opacity=\".85\" stroke=\"none\"")}return s};
+ISO.winR=(x,y,z,d,h,cols,rows,c="#d6ebff")=>{let s="";const a=d/cols,b=h/rows;for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const u=y+i*a+a*.22,v=z+j*b+b*.28;s+=ISO.poly([[x,u,v],[x,u+a*.56,v],[x,u+a*.56,v+b*.48],[x,u,v+b*.48]],c)}return s};
+ISO.cyl=(cx,cy,z,r,h,c)=>{const[bx,by]=ISO.P(cx,cy,z),ty=by-h,rx=r*1.2247,ry=r*.7071;return`<path d="M${bx-rx} ${ty}L${bx-rx} ${by}A${rx} ${ry} 0 0 0 ${bx+rx} ${by}L${bx+rx} ${ty}Z" fill="${ISO.sh(c,-.08)}"/><path d="M${bx-rx} ${ty}L${bx-rx} ${by}A${rx} ${ry} 0 0 0 ${bx+rx} ${by}L${bx+rx} ${ty}Z" fill="url(#isoShade)"/><ellipse cx="${bx}" cy="${ty}" rx="${rx}" ry="${ry}" fill="${ISO.sh(c,.3)}"/>`};
+ISO.dome=(cx,cy,z,r,c)=>{const[bx,by]=ISO.P(cx,cy,z),rx=r*1.2247,ry=r*.7071,hy=r*1.15;const d=`M${bx-rx} ${by}A${rx} ${hy} 0 0 1 ${bx+rx} ${by}A${rx} ${ry} 0 0 1 ${bx-rx} ${by}Z`;return`<path d="${d}" fill="${c}"/><path d="${d}" fill="url(#isoShade)"/><ellipse cx="${bx-rx*.38}" cy="${by-hy*.55}" rx="${rx*.2}" ry="${hy*.14}" fill="#fff" opacity=".7" transform="rotate(-25 ${bx-rx*.38} ${by-hy*.55})"/>`};
+ISO.roof=(x,y,z,w,d,h,c)=>{const ax=x+w/2,ay=y+d/2;return ISO.poly([[x,y+d,z],[x+w,y+d,z],[ax,ay,z+h]],ISO.sh(c,0))+ISO.poly([[x+w,y,z],[x+w,y+d,z],[ax,ay,z+h]],ISO.sh(c,-.22))};
+ISO.tree=(x,y,z,k=1)=>{const[bx,by]=ISO.P(x,y,z);return`<ellipse cx="${bx}" cy="${by}" rx="${4*k}" ry="${2*k}" fill="#000" opacity=".12"/><rect x="${bx-1*k}" y="${by-6*k}" width="${2*k}" height="${6*k}" rx="${k}" fill="#a0704a"/><circle cx="${bx}" cy="${by-10*k}" r="${5.6*k}" fill="#4fc16a"/><circle cx="${bx+1.6*k}" cy="${by-8.6*k}" r="${3.4*k}" fill="#3aa957"/><circle cx="${bx-1.8*k}" cy="${by-12*k}" r="${2.2*k}" fill="#9be89a"/>`};
+ISO.pine=(x,y,z,k=1)=>{const[bx,by]=ISO.P(x,y,z);return`<ellipse cx="${bx}" cy="${by}" rx="${3.6*k}" ry="${1.8*k}" fill="#000" opacity=".12"/><rect x="${bx-.9*k}" y="${by-4*k}" width="${1.8*k}" height="${4*k}" fill="#a0704a"/><path d="M${bx} ${by-17*k}L${bx+5*k} ${by-8*k}H${bx-5*k}Z" fill="#2fae6a"/><path d="M${bx} ${by-13*k}L${bx+6*k} ${by-3.5*k}H${bx-6*k}Z" fill="#3cc178"/><path d="M${bx} ${by-17*k}L${bx-5*k} ${by-8*k}H${bx}Z" fill="#7be0a3" opacity=".6"/>`};
+ISO.flowers=(pts)=>pts.map(([x,y],i)=>{const[bx,by]=ISO.P(x,y,4);return`<circle cx="${bx}" cy="${by}" r=".9" fill="${["#ff8fbb","#ffd23f","#ffffff","#b7a2ff"][i%4]}"/>`}).join("");
+ISO.ground=(x,y,w,d,h=4)=>{const[sx,sy]=ISO.P(x+w/2,y+d/2,0);return`<ellipse cx="${sx}" cy="${sy+(w+d)*.2}" rx="${(w+d)*.36}" ry="${(w+d)*.07}" fill="#2a2350" opacity=".08"/>`+ISO.box(x,y,0,w,d,h,"#9fe08a","#f0d2a2","#d6ae7b","#a9e894")+ISO.poly([[x,y,h],[x+w,y,h],[x+w,y+d*.08,h],[x+w*.08,y+d*.08,h],[x+w*.08,y+d,h],[x,y+d,h]],"#c6f2b3","stroke=\"none\"")+ISO.flowers([[x+3,y+d-3],[x+w-3,y+3],[x+w-4,y+d-4],[x+5,y+d-6],[x+w-6,y+d-2],[x+2,y+4]])};
+ISO.water=(pts)=>ISO.poly(pts,"#7cc8ff")+ISO.poly(pts,"url(#isoWave)");
+ISO.svg=(vb,inner,cls="")=>`<svg class="iso ${cls}" viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
+ISO.o=[0,0];ISO.ng=false;
+ISO.P=(x,y,z)=>{x+=ISO.o[0];y+=ISO.o[1];return[+((x-y)*.866).toFixed(2),+((x+y)*.5-z).toFixed(2)]};
+ISO.G=()=>ISO.ng?"":ISO.ground(0,0,40,40);
+ISO.at=(ox,oy,fn)=>{const o=ISO.o,n=ISO.ng;ISO.o=[o[0]+ox,o[1]+oy];ISO.ng=true;const r=fn();ISO.o=o;ISO.ng=n;return r};
+ISO.cone=(cx,cy,z,r,h,c)=>{const[bx,by]=ISO.P(cx,cy,z),rx=r*1.2247,ry=r*.7071;return`<path d="M${bx-rx} ${by}A${rx} ${ry} 0 0 0 ${bx+rx} ${by}L${bx} ${by-h}Z" fill="${c}"/><path d="M${bx} ${by-h}L${bx+rx} ${by}A${rx} ${ry} 0 0 1 ${bx} ${by+ry}Z" fill="#1a1440" opacity=".16"/>`};
+ISO.disc=(cx,y,cz,r,c,ring)=>{const pts=[];for(let k=0;k<20;k++){const a=k/20*Math.PI*2;pts.push([cx+Math.cos(a)*r,y,cz+Math.sin(a)*r])}return ISO.poly(pts,c)+(ring?ISO.poly(pts.map(([a,b,cc])=>[cx+(a-cx)*.7,b,cz+(cc-cz)*.7]),ring,'stroke="none"'):"")};
+ISO.flag=(x,y,z,c)=>{const[bx,by]=ISO.P(x,y,z);return`<rect x="${bx-.35}" y="${by-14}" width=".7" height="14" fill="#9aa3b8"/><path d="M${bx+.35} ${by-14}l6 1.6-6 1.8z" fill="${c}"/>`};
+ISO.lamp=(x,y,z)=>{const[bx,by]=ISO.P(x,y,z);return`<rect x="${bx-.3}" y="${by-7}" width=".6" height="7" fill="#5b6178"/><circle cx="${bx}" cy="${by-7.4}" r="1.1" fill="#ffe08a"/>`};
+ISO.stones=(pts)=>pts.map(([x,y])=>{const[bx,by]=ISO.P(x,y,4);return`<ellipse cx="${bx}" cy="${by}" rx="1.9" ry="1" fill="#fff6e4" stroke="rgba(40,30,90,.12)" stroke-width=".3"/>`}).join("");
+ISO.plaza=(x,y,w,d)=>ISO.poly([[x,y,4.01],[x+w,y,4.01],[x+w,y+d,4.01],[x,y+d,4.01]],"#eef0f6")+ISO.poly([[x,y,4.01],[x+w,y,4.01],[x+w,y+d,4.01],[x,y+d,4.01]],"url(#isoWave)",'stroke="none"');
+const SCN={
+ "국립중앙과학관":()=>ISO.G()+ISO.pine(3,6,4,.9)+ISO.tree(36,4,4,.8)+ISO.plaza(10,26,20,10)
+  +ISO.box(4,10,4,32,15,8,"#e3e8f4")+ISO.winL(4,25,4,32,8,9,1,"#bfe1ff")+ISO.winR(36,10,4,15,8,4,1,"#cfe6ff")
+  +ISO.box(4,10,12,32,15,1.2,"#c7cfe2")+ISO.cyl(20,17.5,13,7.5,2,"#d9dfee")+ISO.dome(20,17.5,15,7.5,"#c9d3ea")
+  +(()=>{const[x,y]=ISO.P(20,17.5,15);return`<rect x="${x-.4}" y="${y-13}" width=".8" height="5" fill="#8a93ad"/><circle cx="${x}" cy="${y-13.4}" r="1" fill="#ff6f61"/>`})()
+  +ISO.flag(12,34,4,"#ff6f61")+ISO.flag(16,35,4,"#4f7dff")+ISO.flag(28,35,4,"#ffd23f")+ISO.tree(4,34,4,.9)+ISO.tree(36,34,4),
+ "대전시민천문대":()=>ISO.G()+ISO.pine(5,6,4,.85)+ISO.pine(9,3,4,.7)+ISO.pine(3,12,4,.75)
+  +ISO.cyl(21,20,4,11,3,"#bde8a6")+ISO.cyl(21,20,7,8.5,12,"#f6f4ff")+ISO.winL(17,28.4,9,8,6,2,1,"#d9d2ff")
+  +ISO.dome(21,20,19,8.5,"#b3a3f0")+(()=>{const[x,y]=ISO.P(21,20,19);return`<path d="M${x-1.6} ${y-1}V${y-9.6}h3.2V${y-1}z" fill="#3b2f80"/><path d="M${x} ${y-6}l10 -10" stroke="#e9e6ff" stroke-width="2.6" stroke-linecap="round"/><path d="M${x} ${y-6}l10 -10" stroke="#3b2f80" stroke-width="1" stroke-linecap="round"/>`})()
+  +`<g fill="#ffd23f"><path d="M-22 -24l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z"/><circle cx="20" cy="-26" r="1"/><circle cx="26" cy="-18" r=".8"/></g>`
+  +ISO.stones([[21,31],[21,34],[21,37]])+ISO.tree(35,31,4)+ISO.lamp(26,34,4),
+ "지질박물관":()=>ISO.G()+ISO.tree(36,4,4,.85)
+  +ISO.box(6,9,4,26,16,9,"#e9d8c2")+ISO.winL(6,25,4,26,9,6,1,"#cfe7f5")+ISO.winR(32,9,4,16,9,3,1,"#d8ecf7")
+  +(()=>{let s="";for(let k=0;k<6;k++){const x=8+k*4.2,h=5+(k%2?2:4);s+=ISO.poly([[x,17,13],[x+3.4,17,13],[x+1.7,17,13+h]],["#e2894b","#c96f3a"][k%2])}return s})()
+  +(()=>{const[x,y]=ISO.P(30,34,4);return`<g stroke="#b9a684" stroke-width="1.1" stroke-linecap="round" fill="none"><path d="M${x-9} ${y-4}q4-5 10-4t8 4"/><path d="M${x-7} ${y-3}v4M${x-2} ${y-4}v5M${x+3} ${y-4}v5M${x+7} ${y-2}v4"/><path d="M${x-9} ${y-4}l-3 -2"/></g><g fill="#e2894b"><path d="M${x-5} ${y-7.5}l1.4-3 1.4 3z"/><path d="M${x-1} ${y-8.6}l1.4-3.4 1.4 3.4z"/><path d="M${x+3} ${y-7.8}l1.4-3 1.4 3z"/></g>`})()
+  +ISO.stones([[18,30],[18,33],[18,36]])+ISO.pine(4,32,4),
+ "화폐박물관":()=>ISO.G()+ISO.tree(3,5,4,.85)+ISO.tree(37,5,4,.8)
+  +ISO.box(6,22,4,28,10,1.2,"#f1ece2")+ISO.box(7,22.6,5.2,26,9,1.2,"#ece5d8")
+  +ISO.box(8,10,6.4,24,14,10,"#f6f0e4")+(()=>{let s="";for(let k=0;k<6;k++){const u=9.2+k*4.1;s+=ISO.box(u,24,6.4,1.6,1.6,9.4,"#ffffff")}return s})()
+  +ISO.box(7,9,16.4,26,16,1.4,"#e8dfcf")+ISO.roof(7,9,17.8,26,16,6,"#7f8db3")
+  +ISO.disc(20,9.9,12,3,"#f4c542","#ffe28a")+ISO.tree(4,34,4)+ISO.tree(36,34,4,.9),
+ "엑스포과학공원·한빛탑":()=>ISO.G()+ISO.water([[4,22,4.02],[17,22,4.02],[17,36,4.02],[4,36,4.02]])
+  +(()=>{const[x,y]=ISO.P(10.5,29,4.02);return`<g fill="#fff" opacity=".9"><circle cx="${x}" cy="${y-3}" r="1"/><circle cx="${x-2}" cy="${y-1.6}" r=".7"/><circle cx="${x+2}" cy="${y-1.6}" r=".7"/></g>`})()
+  +ISO.pine(30,5,4)+ISO.tree(35,11,4,.8)+ISO.cyl(25,19,4,5,2.4,"#dfe4ef")+ISO.cyl(25,19,6.4,2.6,6,"#c8d0e2")
+  +ISO.cyl(25,19,12.4,1.5,22,"#f2f4fa")+ISO.cyl(25,19,34.4,4.4,1.6,"#7ea6ff")+ISO.cyl(25,19,36,3.2,3,"#eef1f8")
+  +(()=>{const[x,y]=ISO.P(25,19,39);return`<circle cx="${x}" cy="${y-2.6}" r="2.6" fill="#ffd23f"/><rect x="${x-.3}" y="${y-11}" width=".6" height="6" fill="#aab2c6"/>`})()
+  +ISO.tree(34,34,4,.9)+ISO.lamp(22,33,4)+ISO.lamp(30,28,4),
+ "KAIST 비전관":()=>ISO.G()+ISO.pine(4,5,4,.9)
+  +ISO.box(7,12,4,18,14,12,"#9fd6f2")+ISO.winL(7,26,4,18,12,5,3,"#e6f7ff")+ISO.winR(25,12,4,14,12,4,3,"#d8f0ff")
+  +ISO.box(16,6,16,18,12,7,"#d9eef9")+ISO.winL(16,18,16,18,7,5,1,"#ffffff")+ISO.winR(34,6,16,12,7,3,1,"#f0faff")
+  +ISO.tree(34,30,4)+ISO.tree(30,36,4,.8)+ISO.tree(4,34,4,.85)+ISO.stones([[14,30],[14,33],[14,36]]),
+ "별똥별과학도서관":()=>ISO.G()+ISO.tree(36,6,4,.85)
+  +ISO.box(9,11,4,22,15,11,"#f5efe3")+(()=>{const cs=["#ff8a7a","#ffd23f","#6fa0ff","#5ccf9a","#b39bff","#ff9f43"];let s="";for(let k=0;k<11;k++){const u=10+k*1.85,h=4.5+((k*5)%4);s+=ISO.poly([[u,26,5],[u+1.4,26,5],[u+1.4,26,5+h],[u,26,5+h]],cs[k%6])}return s})()
+  +ISO.winR(31,11,4,15,11,3,2,"#e2f1ff")+ISO.box(8,10,15,24,17,1.4,"#5ccf9a")
+  +`<path d="M-26 -22l22 10" stroke="url(#isoTrail)" stroke-width="2.4" stroke-linecap="round"/><path d="M-4 -15.6l1.3 2.8 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z" fill="#ffd23f"/>`
+  +ISO.pine(4,33,4)+ISO.stones([[20,30],[20,33],[20,36]]),
+ "대전놀이과학관":()=>ISO.G()+ISO.box(6,14,4,10,10,8,"#ff8fb4")+ISO.box(16,14,4,10,10,12,"#7ea6ff")+ISO.box(26,14,4,8,10,6,"#ffd23f")
+  +ISO.winL(6,24,4,10,8,2,1,"#fff0f6")+ISO.winL(16,24,4,10,12,2,2,"#e8efff")+ISO.box(10,8,12,12,8,5,"#5ccf9a")
+  +ISO.cyl(30,8,4,3,8,"#ff9f43")+ISO.cone(30,8,12,3.6,6,"#ff6f61")+ISO.tree(4,34,4)+ISO.tree(36,34,4,.8),
+ "넥스페리움":()=>ISO.G()+ISO.box(10,8,4,18,16,30,"#bcd0ea")+ISO.winL(10,24,4,18,30,5,7,"#eef6ff")+ISO.winR(28,8,4,16,30,4,7,"#dbe9fa")
+  +ISO.box(4,20,4,30,14,6,"#e4ebf6")+ISO.winL(4,34,4,30,6,8,1,"#cfe4ff")
+  +(()=>{const[x,y]=ISO.P(34,4,4);return`<ellipse cx="${x}" cy="${y-8}" rx="4" ry="4" fill="#9b6bff"/><ellipse cx="${x}" cy="${y-8}" rx="7" ry="1.6" fill="none" stroke="#ffd23f" stroke-width="1"/>`})(),
+ "충남대학교 박물관":()=>ISO.G()+ISO.box(7,11,4,26,15,9,"#c97b5a")+ISO.winL(7,26,4,26,9,6,2,"#f8efe6")+ISO.winR(33,11,4,15,9,3,2,"#f1e4d8")
+  +ISO.roof(6,10,13,28,17,6,"#5d6b8a")+ISO.tree(4,34,4)+ISO.pine(36,5,4)+ISO.tree(36,34,4,.8)+ISO.stones([[20,30],[20,33],[20,36]]),
+ "대전시립박물관":()=>ISO.G()+ISO.box(5,13,4,30,13,7,"#f3ead9")+ISO.winL(5,26,4,30,7,7,1,"#b98a5a")
+  +ISO.box(4,12,11,32,15,1,"#8a5a3c")+ISO.roof(3,11,12,34,17,6,"#4b4f63")+ISO.tree(36,6,4)+ISO.pine(4,6,4,.8)+ISO.stones([[20,30],[20,33],[20,36]]),
+ "대전선사박물관":()=>ISO.G()+ISO.box(16,8,4,20,12,7,"#e8dcc6")+ISO.winL(16,20,4,20,7,4,1,"#cbb48f")+ISO.box(15,7,11,22,14,1.2,"#b9a07a")
+  +ISO.cone(9,14,4,5.5,9,"#b88a4e")+ISO.box(10,26,4,2.2,2.2,4,"#9aa0ac")+ISO.box(18,26,4,2.2,2.2,4,"#9aa0ac")+ISO.box(8,24.5,8,14,5.4,1.6,"#b3b8c2")
+  +ISO.tree(34,30,4)+ISO.pine(4,34,4,.8)
+};
+const art=(f,cls)=>ISO.svg("-38 -38 76 80",(SCN[f.n]||SCN["국립중앙과학관"])(),cls);
+const heroArt=()=>{let s=ISO.ground(0,0,100,100);
+ s+=ISO.water([[0,46,4.02],[100,46,4.02],[100,56,4.02],[0,56,4.02]]);
+ const[a1,b1]=ISO.P(50,44,4),[a2,b2]=ISO.P(50,58,4);
+ s+=`<path d="M${a1} ${b1}Q${(a1+a2)/2} ${(b1+b2)/2-22} ${a2} ${b2}" fill="none" stroke="#c46a3e" stroke-width="4" stroke-linecap="round"/><path d="M${a1} ${b1-3}Q${(a1+a2)/2} ${(b1+b2)/2-26} ${a2} ${b2-3}" fill="none" stroke="#ef9a68" stroke-width="1.6"/>`;
+ {const[bx,by]=ISO.P(80,51,4);s+=`<path d="M${bx-6} ${by}l2.4 2.6h7.2l2.4-2.6z" fill="#fff"/><rect x="${bx-1.8}" y="${by-3.6}" width="4.4" height="3.6" rx="1" fill="#6f8cff"/>`}
+ s+=ISO.at(2,2,SCN["대전시민천문대"])+ISO.at(52,2,SCN["국립중앙과학관"])+ISO.at(4,58,SCN["지질박물관"])+ISO.at(56,58,SCN["엑스포과학공원·한빛탑"]);
+ s+=`<g fill="#fff" opacity=".92"><ellipse cx="-66" cy="-22" rx="13" ry="5.5"/><ellipse cx="-58" cy="-26" rx="8" ry="5.5"/><ellipse cx="62" cy="-30" rx="11" ry="4.6"/><ellipse cx="69" cy="-33" rx="6.5" ry="4.6"/></g>`;
+ return ISO.svg("-90 -46 180 156",s,"heroart")};
+
+
+const $=id=>document.getElementById(id);
+
+/* tabs & routing */
+const T=[["home","홈","home"],["map","지도","map"],["prog","행사","cal"],["town","우리동네","town"],["about","이용 안내","heart"]];
+$("tabs").innerHTML=T.map(([k,l,i])=>`<a class="tab" href="#${k}" data-t="${k}">${ic(i)}${l}</a>`).join("");
+const route=()=>{const h=(location.hash||"#home").slice(1),k=T.some(t=>t[0]===h)?h:"home";
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+k));
+ document.querySelectorAll(".tab").forEach(t=>t.dataset.t===k?t.setAttribute("aria-current","page"):t.removeAttribute("aria-current"));
+ scrollTo(0,0);if(k==="map"){initMap();L0&&setTimeout(()=>L0.invalidateSize(),60)}};
+addEventListener("hashchange",route);
+
+/* home */
+$("hs1").textContent=F.length+"곳";$("hs2").textContent=F.filter(f=>f.free).length+"곳";
+const CATS=[["free","무료 관람","spark","#ff6fa5"],["kid","가족 나들이","heart","#ff9f43"],["night","밤하늘 관측","star","#9b6bff"],["sci","과학 시설","flask","#22c3d6"]];
+$("cats").innerHTML=CATS.map(([k,l,i,c])=>`<button class="cat" data-go="map" data-f="${k}"><i style="background:${c}">${ic(i)}</i>${l}</button>`).join("");
+const card=f=>{const t=tile(f),i=F.indexOf(f);return `<button class="pc" data-i="${i}"><div class="art" style="background:linear-gradient(180deg,${ISO.sh(t.c,.82)},${ISO.sh(t.c,.62)})"><span class="no" style="background:${t.c}">${i+1}</span>${art(f)}</div><div class="bd"><h3>${esc(f.n)}</h3><p>${esc(f.h)}</p>${f.free?'<span class="badge">무료</span>':'<span class="badge r">예약·유료</span>'}${f.kid?'<span class="badge">가족 추천</span>':""}</div></button>`};
+$("freeRow").innerHTML=F.filter(f=>f.free&&SCI.has(f.cat)).map(card).join("");
+$("nightRow").innerHTML=F.filter(f=>f.night).map(card).join("");
+
+const dong=$("dong");
+dong.innerHTML='<option value="">동네를 골라 주세요</option>'+D.map(d=>`<option>${d[0]}</option>`).join("");
+const near=()=>{const d=D.find(x=>x[0]===dong.value);if(!d){$("nearList").innerHTML='<p class="small" style="margin:10px 0 0">동네를 고르면 가까운 순서로 알려 드려요.</p>';return}
+ const r=F.map(f=>({f,km:hv(d[1],d[2],f.lat,f.lng)})).sort((a,b)=>a.km-b.km).slice(0,4);
+ $("nearList").innerHTML=r.map(({f,km})=>{const t=tile(f);return `<button class="row" data-i="${F.indexOf(f)}"><i style="background:${t.c}">${ic(t.k)}</i><span class="t"><b>${esc(f.n)}</b><span>${esc(f.cat)}${f.free?" · 무료":""}</span></span><em>약 ${km.toFixed(1)}km</em></button>`}).join("");
+ mark=d;drawMap()};
+dong.addEventListener("change",near);
+
+/* map */
+const FL=[["all","전체"],["free","무료"],["kid","가족 나들이"],["wkd","주말에 열어요"],["night","밤하늘·야경"],["sci","과학시설"]];
+let filt="all",sel=-1,mark=null;
+const ok=f=>filt==="all"||(filt==="sci"?SCI.has(f.cat):f[filt]);
+$("chips").innerHTML=FL.map(([k,l])=>`<button class="chip" data-k="${k}">${l}</button>`).join("");
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){filt=b.dataset.k;drawMap()}});
+let L0=null,pins=[],dongL={};
+const DC=["#e6edf8","#edf2fa","#e1e9f6","#eaf0f9","#e4ebf7","#eff3fa"];
+function initMap(){
+ if(L0||!window.L)return;
+ L0=L.map("lmap",{zoomControl:true,attributionControl:true,minZoom:11,maxZoom:18,zoomSnap:.5});L0.attributionControl.setPrefix(false);
+ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자'}).addTo(L0);
+ let j=0;
+ L.geoJSON(GEO,{style:f=>f.properties.n?{color:"#1f4fbf",weight:1.4,opacity:.55,dashArray:"5 4",fillColor:"#1f4fbf",fillOpacity:.04}:{color:"#8a8f9c",weight:1,opacity:.35,fillColor:"#000",fillOpacity:.06},
+  onEachFeature:(f,l)=>{if(f.properties.n){dongL[f.properties.n]=l;l.bindTooltip(f.properties.n,{permanent:true,direction:"center",className:"dlab"})}
+   else l.bindTooltip(f.properties.gu,{permanent:true,direction:"center",className:"dlab gulab"})}}).addTo(L0);
+ const yb=L.featureGroup(Object.values(dongL)).getBounds();
+ L0.fitBounds(yb,{padding:[10,10]});L0.setMaxBounds(yb.pad(.6));
+ pins=F.map((f,i)=>{const t=tile(f);const m=L.marker([f.lat,f.lng],{icon:L.divIcon({className:"lpin",html:`<div style="background:${t.c}"><b>${i+1}</b></div>`,iconSize:[30,30],iconAnchor:[15,32]}),title:f.n,keyboard:true,riseOnHover:true}).addTo(L0);m.on("click",()=>open(i));m.bindTooltip(f.n,{permanent:true,direction:"right",offset:[10,-18],className:"plab"});return m});
+ const zl=()=>$("lmap").classList.toggle("far",L0.getZoom()<13.5);L0.on("zoomend",zl);zl();
+ $("zoomSci").addEventListener("click",()=>L0.flyToBounds(L.latLngBounds(F.filter(f=>SCI.has(f.cat)).map(f=>[f.lat,f.lng])),{padding:[40,40],duration:.6}));
+ drawMap();
+}
+function drawMap(){
+ $("chips").querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===filt));
+ pins.forEach((m,i)=>{const el=m.getElement();if(el){el.classList.toggle("off",!ok(F[i]));el.classList.toggle("on",i===sel)}});
+ Object.entries(dongL).forEach(([n,l])=>l.setStyle(mark&&mark[0]===n?{color:"#1f4fbf",weight:3,dashArray:null,fillColor:"#eef3fd"}:{color:"#b9c3d6",weight:1.2,dashArray:"4 3",fillColor:"#fbfaf6"}));
+ const v=F.filter(ok);
+ $("list").innerHTML=v.map(f=>{const t=tile(f);return `<button class="lc" data-i="${F.indexOf(f)}"><i style="background:linear-gradient(180deg,${ISO.sh(t.c,.85)},${ISO.sh(t.c,.65)})">${art(f)}<span class="no" style="background:${t.c}">${F.indexOf(f)+1}</span></i><span class="t"><b>${esc(f.n)}</b><p>${esc(f.cat)} · ${esc(f.h)}</p>${f.free?'<span class="badge">무료</span>':'<span class="badge r">예약·유료</span>'}</span>${ic("chev","chev")}</button>`}).join("")||'<p class="small">조건에 맞는 곳이 없어요.</p>';
+}
+
+/* sheet */
+const open=i=>{const f=F[i],t=tile(f);sel=i;drawMap();
+ $("shBody").innerHTML=`<div class="ban" style="background:linear-gradient(180deg,${ISO.sh(t.c,.85)},${ISO.sh(t.c,.6)})">${art(f)}</div><div class="hd"><i style="background:${t.c}">${ic(t.k)}</i><div><h3 id="shT">${esc(f.n)}</h3><div class="cat2">${esc(f.cat)}</div></div></div>
+ <p class="d">${esc(f.d)}</p>
+ <div>${f.free?'<span class="badge">무료</span>':'<span class="badge r">예약·유료</span>'}${f.kid?'<span class="badge">가족 추천</span>':""}${f.wkd?'<span class="badge">주말에 열어요</span>':""}${f.night?'<span class="badge">야간 운영</span>':""}</div>
+ <div class="info"><div><span>주소</span>${esc(f.a)}</div><div><span>운영</span>${esc(f.h)}</div><div><span>요금</span>${esc(f.fee)}</div></div>
+ <div class="maps"><a href="https://map.kakao.com/link/search/${encodeURIComponent(f.n)}">카카오맵에서 보기</a><a href="https://map.naver.com/p/search/${encodeURIComponent(f.n)}">네이버 지도에서 보기</a></div>
+ <div class="acts">${f.u?`<a href="${esc(f.u)}">누리집 가기</a>`:""}<button id="shX">닫기</button></div>
+ <p class="small" style="margin-top:12px">운영 정보는 바뀔 수 있어요. 방문 전에 확인해 주세요.</p>`;
+ $("dim").classList.add("on");$("sheet").classList.add("on");$("shX").focus()};
+const close=()=>{$("dim").classList.remove("on");$("sheet").classList.remove("on");sel=-1;drawMap()};
+$("dim").addEventListener("click",close);
+$("sheet").addEventListener("click",e=>{if(e.target.id==="shX")close()});
+addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+
+document.addEventListener("click",e=>{
+ const g=e.target.closest("[data-go]");if(g){filt=g.dataset.f||"all";location.hash=g.dataset.go;drawMap();return}
+ const c=e.target.closest("[data-i]");if(c&&!e.target.closest(".sheet"))open(+c.dataset.i)});
+
+/* programs */
+const td=new Date(),tk=`${td.getFullYear()}-${String(td.getMonth()+1).padStart(2,"0")}-${String(td.getDate()).padStart(2,"0")}`;
+const WD="일월화수목금토";
+const pd=x=>{const[y,m,d]=x.split("-").map(Number);return new Date(y,m-1,d)};
+const st=e=>e.e<tk?["past","끝났어요"]:e.s<=tk?["now","지금 열려요"]:["",`D-${Math.round((pd(e.s)-pd(tk))/864e5)}`];
+$("evList").innerHTML=[...E].sort((a,b)=>(a.e<tk)-(b.e<tk)||a.s.localeCompare(b.s)).map(e=>{const[c,l]=st(e),d=pd(e.s);const range=e.s===e.e?"":` ~ ${pd(e.e).getMonth()+1}.${pd(e.e).getDate()}`;
+ return `<a class="ev ${c==="past"?"past":""}" href="${esc(e.u)}"><div class="dt"><span>${d.getMonth()+1}월</span><b>${d.getDate()}</b><span>${WD[d.getDay()]}요일</span></div><div><span class="st ${c}">${l}</span><h3>${esc(e.t)}</h3><p>${esc(e.p)}${range&&!e.open?` · ${esc(range.replace("~","").trim())}까지`:""}</p><p style="margin-top:4px;color:var(--ink)">${esc(e.d)}</p><span class="go">${esc(e.lk||"누리집에서 보기")} ›</span></div></a>`}).join("");
+$("pgList").innerHTML=P.map(p=>`<${p.u?`a href="${esc(p.u)}"`:"div"} class="pg"><span class="w">${ic("cal")}${esc(p.w)}</span><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><div class="o">${esc(p.o)}</div>${p.u?`<span class="go">${esc(p.lk||"누리집에서 보기")} ›</span>`:""}</${p.u?"a":"div"}>`).join("");
+
+const byN0=n=>F.find(f=>f.n===n),th0=f=>{const t=tile(f);return `<span class="th" style="background:linear-gradient(180deg,${ISO.sh(t.c,.85)},${ISO.sh(t.c,.65)})">${art(f)}</span>`};
+/* contacts */
+const TEL={"국립중앙과학관":"042-601-7979","대전시민천문대":"042-863-8762","지질박물관":"042-868-3798","화폐박물관":"042-870-1200","엑스포과학공원·한빛탑":"042-250-1111","KAIST 비전관":"042-350-2114","별똥별과학도서관":"042-825-6987","넥스페리움":"042-607-1620","충남대학교 박물관":"042-821-6041","대전시립박물관":"042-270-8600","대전선사박물관":"042-270-8640"};
+$("contacts").innerHTML=Object.entries(TEL).map(([n,t])=>{const f=byN0(n);return `<div class="op">${th0(f)}<span class="t"><b>${esc(n)}</b><span>${esc(f.h)}</span></span><a class="tel" href="tel:${t}">${t}</a></div>`}).join("");
+$("contacts").addEventListener("click",e=>{const a=e.target.closest(".tel");if(a){try{navigator.clipboard.writeText(a.textContent);a.dataset.ok="1";setTimeout(()=>delete a.dataset.ok,1500)}catch(_){}}});
+/* town */
+const HOL=["2026-12-25","2027-01-01","2027-02-06","2027-02-07","2027-02-08","2027-02-09"];
+const SEOL=["2027-02-06","2027-02-07","2027-02-08"],SEOLDAY="2027-02-07";
+const win=()=>{const m=new Date().getMonth()+1;return m>=11||m<=2};
+const OH={
+ "국립중앙과학관":{d:[0,2,3,4,5,6],o:"09:30",c:"17:30",off:["2026-12-26","2027-01-01",SEOLDAY],nextAfterMonHol:1},
+ "대전시민천문대":{d:[0,2,3,4,5,6],o:"14:00",c:"22:00",off:["2027-01-01",...SEOL],afterHol:1},
+ "지질박물관":{d:[0,2,3,4,5,6],o:"10:00",c:"17:00",off:["2027-01-01",...SEOL],afterHol:1},
+ "화폐박물관":{d:[0,2,3,4,5,6],o:"10:00",c:"17:00",off:["2027-01-01",...SEOL]},
+ "엑스포과학공원·한빛탑":{d:[0,2,3,4,5,6],o:"09:30",c:"17:40",off:["2027-01-01",SEOLDAY]},
+ "KAIST 비전관":{d:[1,2,3,4,5],o:"10:00",c:"17:00",holClosed:1},
+ "별똥별과학도서관":{d:[2,3,4,5,6],o:"10:00",c:"17:00",holClosed:1},
+ "대전놀이과학관":{d:[0,2,3,4,5,6],o:"10:00",c:"17:00",holClosed:1},
+ "충남대학교 박물관":{d:[1,2,3,4,5],o:"10:00",c:"17:00",holClosed:1},
+ "넥스페리움":{d:[0,1,2,3,4,5,6],o:"10:30",c:"19:00"},
+ "대전시립박물관":{d:[0,2,3,4,5,6],o:"10:00",c:()=>win()?"18:00":"19:00",off:["2027-01-01",SEOLDAY],nextAfterMonHol:1},
+ "대전선사박물관":{d:[0,2,3,4,5,6],o:"10:00",c:()=>win()?"18:00":"19:00",off:["2027-01-01",SEOLDAY],nextAfterMonHol:1}
+};
+const now=new Date(),dow=now.getDay(),hm=`${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const today=ymd(now),yd=new Date(now);yd.setDate(yd.getDate()-1);const yday=ymd(yd);
+const closedToday=o=>{if(o.off&&o.off.includes(today))return"오늘 쉬어요 (휴관일)";if(o.holClosed&&HOL.includes(today))return"오늘 쉬어요 (공휴일)";
+ if(o.afterHol&&HOL.includes(yday)&&!HOL.includes(today))return"오늘 쉬어요 (공휴일 다음 날)";
+ if(o.nextAfterMonHol&&dow===2&&HOL.includes(yday))return"오늘 쉬어요 (월요일 공휴일 다음 날)";
+ if(!o.d.includes(dow)&&!(o.nextAfterMonHol&&dow===1&&HOL.includes(today)))return"오늘 쉬어요";return""};
+const stat=f=>{const o=OH[f.n];if(!o)return["off","운영일 확인"];const cl=closedToday(o);if(cl)return["off",cl];const c=typeof o.c==="function"?o.c():o.c;if(hm<o.o)return["soon",`${o.o}에 열어요`];if(hm<c)return["on",`${c}까지 열려요`];return["off","오늘은 끝났어요"]};
+
+$("todayT").textContent=`오늘(${"일월화수목금토"[dow]}요일) 열려 있는 곳`;
+const th=f=>{const t=tile(f);return `<span class="th" style="background:linear-gradient(180deg,${ISO.sh(t.c,.85)},${ISO.sh(t.c,.65)})">${art(f)}</span>`};
+const rank=x=>({on:0,soon:1,off:2})[x];
+$("today").innerHTML=F.map(f=>[f,stat(f)]).sort((a,b)=>rank(a[1][0])-rank(b[1][0])).map(([f,[c,l]])=>`<button class="op" data-i="${F.indexOf(f)}">${th(f)}<span class="t"><b>${esc(f.n)}</b><span>${esc(f.h)}</span></span><span class="pill ${c}">${l}</span></button>`).join("");
+const CO=[
+ {t:"과학로 박물관 산책",d:"무료로 둘러보는 세 곳, 서로 가까워서 걸어 다니기 좋아요.",s:["국립중앙과학관","화폐박물관","지질박물관"]},
+ {t:"낮엔 공룡, 밤엔 별",d:"오후엔 공룡 화석을 보고, 해가 지면 천문대에서 달과 행성을 봐요.",s:["지질박물관","대전시민천문대"]},
+ {t:"엑스포 반나절",d:"한빛탑 전망대에 오르고 과학 체험관까지 한 번에 즐겨요.",s:["엑스포과학공원·한빛탑","넥스페리움","국립중앙과학관"]}
+];
+const byN=n=>F.find(f=>f.n===n);
+$("courses").innerHTML=CO.map(c=>`<div class="course"><h3>${esc(c.t)}</h3><p>${esc(c.d)}</p>${c.s.map((n,k)=>{const f=byN(n),pv=k?byN(c.s[k-1]):null;return (pv?`<div class="leg">직선거리 약 ${hv(pv.lat,pv.lng,f.lat,f.lng).toFixed(1)}km</div>`:"")+`<button class="stop" data-i="${F.indexOf(f)}">${th(f)}<span><b>${k+1}. ${esc(f.n)}</b><span>${esc(f.h)}</span></span></button>`}).join("")}</div>`).join("");
+const dong2=$("dong2");dong2.innerHTML=$("dong").innerHTML;
+const near2=()=>{const d=D.find(x=>x[0]===dong2.value);if(!d){$("near2").innerHTML='<p class="small" style="margin:10px 0 0">동네를 고르면 가까운 순서로 알려 드려요.</p>';return}
+ $("near2").innerHTML=F.map(f=>({f,km:hv(d[1],d[2],f.lat,f.lng)})).sort((a,b)=>a.km-b.km).slice(0,5).map(({f,km})=>`<button class="op" data-i="${F.indexOf(f)}">${th(f)}<span class="t"><b>${esc(f.n)}</b><span>${esc(f.cat)}${f.free?" · 무료":""}</span></span><em style="font-style:normal;font-weight:800;color:var(--pri)">약 ${km.toFixed(1)}km</em></button>`).join("")};
+dong2.addEventListener("change",()=>{dong.value=dong2.value;near();near2()});
+dong.addEventListener("change",()=>{dong2.value=dong.value;near2()});
+near2();
+const sci=F.filter(f=>SCI.has(f.cat));
+
+
+near();route();
+}
+</script>
+<style>
+:root{--pri:light-dark(#1f4fbf,#8fb0ff);--pri2:light-dark(#edf2fc,#1c2a52);--ink:light-dark(#191f2e,#eef1f8);--mute:light-dark(#687083,#a2a9bb);--line:light-dark(#e7eaf0,#2a3146);--card:light-dark(#f5f7fa,#182034);--acc:light-dark(#d9480f,#ff8a5c);--acc2:light-dark(#fff1e8,#3a2418);--bg:light-dark(#f2f4f7,#0c1220);--app:light-dark(#ffffff,#121a2c)}
+.logo{background:#1f4fbf!important}
+.hero{background:linear-gradient(180deg,#f6f9fe,#eef3fb)!important;border:1px solid #e3e9f3!important}
+.hero h1{color:#191f2e!important}.hstat b{color:#1f4fbf!important}
+.cat i{background:var(--pri2)!important;color:var(--pri)!important}
+.pc .art,.lc i,.op .th,.stop .th,.ban{background:light-dark(#f2f5fa,#1a2236)!important}
+.no{background:#1f4fbf!important}
+.badge{background:var(--card)!important;color:var(--mute)!important}
+.pc .badge:first-of-type,.lc .badge:first-of-type{background:var(--pri2)!important;color:var(--pri)!important}
+.badge.r{background:var(--acc2)!important;color:var(--acc)!important}
+.chip[aria-pressed=true]{background:#1f4fbf!important;border-color:#1f4fbf!important;color:#fff!important}
+.tab svg,.tab{color:var(--mute)!important}.tab[aria-current=page],.tab[aria-current=page] svg{color:var(--pri)!important}.tab[aria-current=page] svg{background:var(--pri2)!important}
+.lpin div{background:#1f4fbf!important}
+.dlab{color:#4a5370!important}
+.duo{background:var(--card)!important}
+.near{background:var(--card)!important}
+.nightban{background:linear-gradient(160deg,#16244f,#1f3a7a)!important}
+.ev .dt{background:var(--pri2)!important;color:var(--pri)!important}
+.ev .st{background:var(--pri2)!important;color:var(--pri)!important}.ev .st.now{background:light-dark(#e6f4ec,#173a2a)!important;color:light-dark(#1d7a46,#6fd39a)!important}
+.pg{background:var(--card)!important}.pg .w{background:var(--app)!important;color:var(--pri)!important}
+.idea{background:var(--card)!important}.idea i{background:var(--pri2)!important;color:var(--pri)!important}
+.pill.on{background:light-dark(#e6f4ec,#173a2a)!important;color:light-dark(#1d7a46,#6fd39a)!important}.pill.soon{background:var(--pri2)!important;color:var(--pri)!important}
+.tel{background:var(--pri2)!important;color:var(--pri)!important}
+.acts a{background:#1f4fbf!important}
+.bar .tr i{background:#9fb6e6!important}.bar.mid .tr i{background:#f2a66b!important}.bar.far .tr i{background:#d9480f!important}.bar.mid b{color:#c2671f!important}
+.big{background:var(--card)!important}.big b{color:var(--ink)!important}
+.tip{background:var(--acc2)!important;color:var(--acc)!important}
+.sheet .hd i{background:var(--pri)!important}
+.row i{background:var(--pri2)!important;color:var(--pri)!important}
+</style>
+<style>.maps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.maps a{min-height:46px;display:grid;place-items:center;border-radius:14px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}.maps a:first-child{background:#fee500;border-color:#fee500;color:#191919}.maps a:last-child{background:#03c75a;border-color:#03c75a;color:#fff}</style>
+<style>
+.hero2{margin:14px 16px 0;border-radius:28px;padding:22px 20px 18px;position:relative;overflow:hidden;color:#14213d;
+ background:linear-gradient(rgba(255,255,255,.22) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(255,255,255,.22) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(150deg,#ccf0fb 0%,#bcdcf7 50%,#c7c3f4 100%);
+ border:1px solid rgba(255,255,255,.7);box-shadow:0 14px 34px rgba(90,110,200,.18)}
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.75);border:1px solid #fff;border-radius:999px;padding:7px 14px;box-shadow:0 4px 12px rgba(60,90,160,.1)}
+.pill img{height:20px;width:auto}.pill span{color:#8a93ad;font-size:13px}
+.hero2 h1{font-size:30px;line-height:1.22;font-weight:800!important;letter-spacing:-.03em;margin:16px 0 0;color:#14213d}
+.hero2 p{margin:8px 0 0;font-size:15px;color:#3c4766}
+.hv{display:block;width:calc(100% + 20px);margin:8px -10px 0;height:auto;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 62%,transparent 100%)}
+.hs2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.hs2>div{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;background:rgba(255,255,255,.72);backdrop-filter:blur(8px);border:1px solid #fff;border-radius:20px;padding:14px}
+.hs2 svg{width:24px;height:24px;color:#3b4a6b}
+.hs2 b{font-size:24px;font-weight:800;color:#1f4fbf;letter-spacing:-.02em}
+.hs2 span{grid-column:1/3;font-size:13px;color:#4a5370;margin-top:4px}
+</style>
+</body>
+</html>
