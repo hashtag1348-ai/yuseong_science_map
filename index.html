@@ -154,7 +154,7 @@ button:active .pc,.pc:active,.lc:active,.row:active{transform:scale(.97)}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:40px;padding:0 16px;border-radius:999px;background:var(--card);font-size:14px;font-weight:600;border:1px solid transparent}
 .chip{font-size:15px;background:var(--app)!important;border:1px solid var(--line)!important}.chip[aria-pressed=true]{background:var(--ink)!important;color:var(--app);border-color:var(--ink)!important}
-.mapwrap{margin:0 20px;border-radius:24px;border:1px solid var(--line);box-shadow:0 8px 24px rgba(30,40,90,.08);overflow:hidden;background:light-dark(#eaf1ff,#141c2e);position:relative}
+.mapwrap{margin:0 20px;border-radius:24px;border:1px solid var(--line);box-shadow:0 8px 24px rgba(30,40,90,.08);overflow:hidden;background:light-dark(#eaf1ff,#141c2e);position:relative;z-index:0;isolation:isolate}
 #lmap.far .plab{display:none}
 #lmap:not(.far) .dlab{display:none}
 .leaflet-control-attribution{font-size:10px!important}
@@ -363,9 +363,9 @@ h1,h2,.top b,.big b,.hstat b,.ttl{font-weight:800!important;letter-spacing:-.025
 
 <!-- SHEET -->
 <style>
-.dim{position:fixed;inset:0;background:rgba(10,14,25,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.dim{position:fixed;inset:0;background:rgba(10,14,25,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5000}
 .dim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:50%;bottom:0;width:min(520px,100%);transform:translate(-50%,105%);background:var(--app);border-radius:34px 34px 0 0;padding:10px 22px 28px;z-index:21;transition:transform .25s ease;max-height:85vh;overflow:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:min(520px,100%);transform:translate(-50%,105%);background:var(--app);border-radius:34px 34px 0 0;padding:10px 22px 28px;z-index:5001;transition:transform .25s ease;max-height:85vh;overflow:auto}
 .sheet.on{transform:translate(-50%,0)}
 .grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
 .sheet .hd{display:flex;gap:14px;align-items:center}
@@ -388,7 +388,7 @@ h1,h2,.top b,.big b,.hstat b,.ttl{font-weight:800!important;letter-spacing:-.025
 
 <!-- TABBAR -->
 <style>
-.tabs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:color-mix(in srgb,var(--app) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px calc(8px + env(safe-area-inset-bottom));z-index:10}
+.tabs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:color-mix(in srgb,var(--app) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px calc(8px + env(safe-area-inset-bottom));z-index:3000}
 @media(min-width:560px){.tabs{bottom:24px;border-radius:0 0 28px 28px}}
 .tab{text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;color:var(--mute);min-height:52px;justify-content:center}
 .tab:nth-child(1){--tc:#ff6fa5}.tab:nth-child(2){--tc:#4f7dff}.tab:nth-child(3){--tc:#ff9f43}.tab:nth-child(4){--tc:#22c3d6}.tab:nth-child(5){--tc:#9b6bff}.tab svg{color:var(--mute)}.tab[aria-current=page] svg{color:var(--tc)}.tab[aria-current=page]{color:var(--tc)}.tab[aria-current=page] svg{background:color-mix(in srgb,var(--tc) 14%,transparent);border-radius:14px;padding:4px 14px;box-sizing:content-box}
